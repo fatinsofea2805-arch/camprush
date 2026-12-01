@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampRush — Campus Events</title>
+  <style>
+/* 1. Design tokens — change the theme here. */
+:root {
+  --purple: #6730d8;
+  --purple-dark: #5021b8;
+  --orange: #ff8415;
+  --ink: #21152f;
+  --muted: #95869f;
+  --surface: #fff;
+  --background: #fcf9ff;
+  --lavender: #f0e6fc;
+  --line: #ebe0f6;
+  --radius: 20px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--background);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #c5a5f5; outline-offset: 3px; }
+svg { width: 20px; height: 20px; flex-shrink: 0; vertical-align: middle; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+
+/* 2. App shell and shared typography. */
+.app-shell { position: relative; width: 100%; max-width: 430px; height: 100dvh; margin: auto; display: flex; flex-direction: column; overflow: hidden; background: var(--background); }
+.screen { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 19px 19px 26px; background: radial-gradient(ellipse at 95% 0, #eee3fc70, transparent 65%), var(--background); scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 25px; line-height: 1.2; letter-spacing: -.75px; font-weight: 750; margin: 10px 0 12px; }
+h2 { font-size: 18px; letter-spacing: -.4px; font-weight: 750; }
+p { line-height: 1.6; }
+.muted { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.fine-print { color: var(--muted); font-size: 10px; line-height: 1.7; margin: 17px 0 8px; }
+.eyebrow { display: inline-block; text-transform: uppercase; color: #9675ba; font-size: 9px; letter-spacing: 1.3px; font-weight: 700; }
+.wordmark { color: var(--purple); font-size: 24px; font-weight: 800; letter-spacing: -1.1px; display: flex; align-items: center; }
+.wordmark span { color: var(--orange); }
+.wordmark svg { width: 30px; height: 30px; margin-right: 5px; stroke-width: 2; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 19px 0 10px; }
+.section-subtitle { color: var(--muted); font-size: 11px; margin: -6px 0 11px; }
+
+/* 3. Buttons, forms and feedback. */
+.button { border: 0; border-radius: 13px; min-height: 43px; width: 100%; padding: 12px 16px; font-size: 12px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 9px 0 0; }
+.primary { color: #fff; background: linear-gradient(115deg, #7434e9, #5927c7); box-shadow: 0 5px 14px #6434c81a; }
+.primary:hover { background: var(--purple-dark); }
+.secondary { color: var(--purple); background: var(--lavender); }
+.orange { color: #fff; background: linear-gradient(110deg, #ff941c, #ff7910); }
+.danger { color: #cb4273; background: #ffeaf2; }
+.compact { width: auto; min-height: 34px; padding: 9px 12px; font-size: 11px; margin: 0; }
+.text-button { padding: 5px 0; border: 0; background: none; color: var(--purple); font-size: 11px; font-weight: 600; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 5px; background: none; border: 0; border-radius: 8px; color: #7a668e; position: relative; }
+.button-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin: 12px 0; }
+.pill { display: inline-flex; justify-content: center; align-items: center; padding: 9px 15px; border: 1px solid #ddcbf4; border-radius: 30px; color: #412e58; background: transparent; font-size: 11px; white-space: nowrap; }
+.pill.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+.category-pills { display: flex; justify-content: space-between; gap: 8px; margin: 18px 0 0; }
+.category-pills > .pill { flex: 1; }
+.category-pills.wrap { justify-content: flex-start; flex-wrap: wrap; margin: 11px 0 20px; }
+.category-pills.wrap .pill { flex: none; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); background: #ffffffb8; padding: 16px; margin: 17px 0; }
+.field { display: block; color: #887694; font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+.field input, .field select, .field textarea, .chat-form input { display: block; width: 100%; min-height: 44px; padding: 12px; margin-top: 6px; border: 1px solid #e1d1f2; border-radius: 13px; background: #fff; color: var(--ink); font-size: 12px; }
+.field textarea { resize: vertical; }
+.field input[readonly] { color: #9a8da5; background: #fbf8ff; }
+.field select { padding-right: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 11px; }
+.form-grid > * { min-width: 0; }
+.form-grid input { min-width: 0; }
+input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--purple); }
+.interest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 13px 0 18px; }
+.interest-grid label { display: flex; align-items: center; gap: 7px; font-size: 11px; padding: 9px; border-radius: 11px; background: var(--lavender); }
+.notice { font-size: 11px; line-height: 1.7; padding: 13px 14px; border-radius: 13px; background: #f1e6ff; color: #70459b; margin: 14px 0; overflow-wrap: anywhere; }
+.notice p { margin: 5px 0 0; }
+.notice.success { color: #367a62; background: #e8f6ef; }
+.notice.error { color: #b04766; background: #ffedf2; }
+.notice.subtle { color: #8a739c; background: #f5effc; }
+.empty { text-align: center; padding: 35px 15px; color: #ac9cb9; font-size: 12px; }
+.empty svg { width: 28px; height: 28px; margin-bottom: 10px; }
+
+/* 4. Student home — balanced layout inspired by the latest mockup. */
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-actions > .icon-button { color: var(--ink); }
+.unread-dot { position: absolute; top: 1px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); border: 1px solid #fff; }
+.avatar-button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #ede1fb; overflow: hidden; }
+.greeting { font-size: 15px; font-weight: 550; margin: 1px 0 10px; }
+.greeting span { margin-left: 3px; }
+.home-title { font-size: clamp(23px, 6.1vw, 28px); font-weight: 650; letter-spacing: -.85px; line-height: 1.12; margin: 0 0 18px; }
+.home-title span { color: var(--purple); font-weight: 750; }
+.search-bar { display: flex; align-items: center; gap: 10px; width: 100%; background: #fff; color: #9b8ba9; border: 1px solid #e6d8f7; border-radius: 30px; min-height: 43px; padding: 11px 14px; box-shadow: 0 4px 12px #6739a00a; text-align: left; }
+.search-bar > svg { width: 16px; height: 16px; }
+.search-bar > span { flex: 1; font-size: 10px; }
+.search-bar > i { display: flex; border-left: 1px solid #e1d1f0; padding-left: 10px; color: #72518c; }
+.search-bar > i svg { width: 17px; height: 17px; }
+.shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 16px -3px 0; gap: 10px; }
+.shortcut { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.shortcut > span { width: 48px; height: 35px; background: #f0e6fc; color: var(--purple); display: grid; place-items: center; border-radius: 12px; }
+.shortcut > span svg { width: 20px; height: 20px; }
+.shortcut small { font-size: 10px; }
+.featured-card { position: relative; isolation: isolate; background: linear-gradient(120deg, #7330dc, #7640cc 65%, #6631bd); color: white; border-radius: 21px; padding: 16px; overflow: hidden; box-shadow: 0 9px 22px #7136cc13; }
+.featured-card::after { content: ''; position: absolute; width: 200px; height: 200px; right: -85px; top: -75px; border-radius: 50%; background: #c3a0ff19; z-index: -1; }
+.featured-label { display: inline-block; max-width: 82%; padding: 5px 9px; border-radius: 20px; background: #b491e66b; font-size: 8px; font-weight: 600; text-transform: uppercase; }
+.feature-bookmark { position: absolute; right: 15px; top: 14px; color: #fff; background: none; border: 0; padding: 0; }
+.feature-bookmark svg { width: 18px; height: 18px; }
+.featured-card > h2 { font-size: 20px; line-height: 1.18; letter-spacing: -.55px; max-width: 77%; margin: 10px 0 11px; position: relative; z-index: 1; }
+.feature-info { display: flex; flex-direction: column; gap: 5px; font-size: 10px; color: #f3e9ff; max-width: 63%; position: relative; z-index: 1; }
+.feature-info span { display: flex; align-items: center; gap: 6px; }
+.feature-info svg { width: 13px; height: 13px; }
+.feature-art { position: absolute; width: 47%; height: 146px; object-fit: contain; right: 0; bottom: 41px; z-index: 0; }
+.feature-bottom { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 18px; }
+.seat-info { flex: 1; min-width: 0; }
+.progress-track { height: 5px; border-radius: 10px; overflow: hidden; background: #c4a6e9; margin-bottom: 6px; }
+.progress-track i { display: block; background: #ffab3d; height: 100%; border-radius: inherit; min-width: 0; }
+.seat-info small { display: block; font-size: 9px; color: #eee1ff; }
+.feature-bottom .button { border-radius: 20px; padding: 9px 12px; min-height: 32px; font-size: 10px; white-space: nowrap; }
+.feature-bottom .button svg { width: 13px; height: 13px; }
+
+/* 5. Event cards, details, organizer pages and messages. */
+.event-row { display: flex; align-items: center; gap: 10px; background: #ffffffb8; border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin: 9px 0; box-shadow: 0 3px 12px #6f439409; }
+.event-tile { width: 44px; height: 47px; border-radius: 11px; display: grid; place-items: center; background: #ede0fb; color: #8152c2; flex-shrink: 0; }
+.event-tile.peach { background: #ffe4d6; color: #b87d58; }
+.event-tile svg { width: 23px; height: 23px; }
+.event-row-content { flex: 1; min-width: 0; }
+.event-title { font-size: 12px; font-weight: 700; letter-spacing: -.15px; line-height: 1.35; background: none; border: 0; padding: 0; text-align: left; }
+.event-date { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 9px; line-height: 1.3; }
+.event-date svg { width: 11px; height: 11px; }
+.category-tag { font-size: 8px; padding: 4px 7px; border-radius: 15px; color: var(--purple); background: #ecddfb; }
+.event-row > .icon-button { padding: 1px; }
+.event-row > .icon-button svg { width: 14px; height: 14px; }
+.match-reason { font-size: 9px; color: #9272b3; line-height: 1.5; display: flex; gap: 4px; align-items: center; margin-top: 7px; }
+.match-reason svg { width: 13px; height: 13px; }
+.listing-card, .manage-card { border: 1px solid var(--line); border-radius: 18px; padding: 15px; background: #fff; margin: 12px 0; }
+.listing-top, .listing-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.listing-title { border: 0; padding: 0; margin: 8px 0; background: none; text-align: left; display: block; font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+.listing-footer { font-size: 10px; color: #997fae; border-top: 1px solid #f2eafb; padding-top: 12px; margin-top: 12px; }
+.is-saved { color: #ffaf57; }
+.is-saved svg { fill: currentColor; }
+.club-list { display: flex; gap: 7px; flex-wrap: wrap; }
+.detail-art { margin: 12px 0 16px; border-radius: 22px; background: linear-gradient(125deg, #eadbfc, #f7ebff); display: flex; justify-content: center; }
+.detail-art img { height: 140px; width: 180px; }
+.detail-lines { display: flex; flex-direction: column; gap: 11px; font-size: 12px; margin: 18px 0; }
+.detail-lines > span { display: flex; gap: 10px; align-items: center; }
+.detail-lines svg { width: 17px; color: #9264c9; }
+.organizer-heading { display: flex; gap: 12px; align-items: center; margin: 8px 0 25px; }
+.organizer-heading > div { background: #9b73d6; width: 51px; height: 51px; border-radius: 50%; display: grid; place-items: center; font-size: 27px; }
+.organizer-heading b { display: block; font-size: 21px; letter-spacing: -.5px; }
+.organizer-heading small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.stats { display: flex; gap: 10px; margin: 19px 0; }
+.stats > div { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 15px; text-align: center; padding: 13px 5px; }
+.stats svg { color: var(--purple); width: 21px; height: 21px; margin-bottom: 4px; }
+.stats > div:nth-child(2) svg { color: var(--orange); }
+.stats b { display: block; font-size: 24px; font-weight: 750; }
+.stats small { font-size: 9px; color: #92829e; }
+.manage-main { display: flex; gap: 12px; }
+.manage-main img { height: 85px; width: 94px; object-fit: contain; border-radius: 12px; background: #ede0fc; }
+.manage-main .muted { font-size: 10px; margin-top: 8px; }
+.manage-card .pill { padding: 6px 10px; font-size: 10px; color: var(--purple); }
+.participant { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.checkin-panel { text-align: center; }
+.checkin-panel small { color: var(--muted); }
+.checkin-panel > b { display: block; color: var(--purple); font-size: 32px; letter-spacing: 7px; margin: 9px 0; }
+.chat-message { padding: 10px; margin: 8px 35px 8px 0; background: #eee4fb; color: #795b91; border-radius: 13px; font-size: 11px; overflow-wrap: anywhere; }
+.chat-message.mine { color: #fff; background: var(--purple); margin: 8px 0 8px 35px; }
+.chat-form { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.chat-form input { margin: 0; }
+
+/* 6. Calendar and notifications. */
+.calendar-panel { margin: 20px 0; background: #fff; border: 1px solid var(--line); padding: 15px; border-radius: 22px; }
+.calendar-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 17px; font-size: 13px; }
+.calendar-heading .icon-button { font-size: 24px; background: var(--lavender); width: 29px; height: 29px; color: var(--purple); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.calendar-grid > b { font-size: 10px; color: #9b8aa7; padding: 5px 0 8px; }
+.calendar-day { position: relative; border: 0; background: #faf6fe; height: 37px; border-radius: 9px; font-size: 11px; padding-bottom: 5px; }
+.calendar-day.today { outline: 1px solid #ceafea; }
+.calendar-day.selected { color: #fff; background: var(--purple); }
+.calendar-day i { position: absolute; font-size: 7px; bottom: 2px; left: 0; right: 0; font-style: normal; color: #a582ca; }
+.calendar-day.selected i { color: #fff; }
+.schedule-time { font-size: 10px; color: #a088b4; margin-top: 16px; }
+.notification-card { width: 100%; display: flex; gap: 11px; padding: 15px 10px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; }
+.notification-icon { color: var(--purple); padding: 8px; background: var(--lavender); border-radius: 10px; height: 36px; }
+.notification-card b { display: block; font-size: 12px; }
+.notification-card small { display: block; color: #8d779f; font-size: 11px; line-height: 1.6; margin-top: 5px; }
+.notification-card time { display: block; color: #b2a1bd; font-size: 9px; margin-top: 7px; }
+.toast { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 60; transform: translateY(-160%); opacity: 0; transition: transform .25s ease, opacity .25s; background: #fff; border: 1px solid #e8d9f6; border-radius: 17px; box-shadow: 0 10px 28px #4b266432; padding: 15px; display: flex; gap: 10px; cursor: pointer; }
+.toast.visible { transform: translateY(0); opacity: 1; }
+.toast > svg { color: var(--purple); }
+.toast b { display: block; font-size: 12px; margin-bottom: 4px; }
+.toast small { display: block; color: #8b729d; font-size: 11px; line-height: 1.5; }
+
+/* 7. Profile overview and explicit editing. */
+.profile-identity { display: flex; align-items: center; gap: 13px; margin: 14px 0 32px; }
+.initials-avatar { width: 59px; height: 59px; flex-shrink: 0; color: #fff; background: linear-gradient(120deg, #a06bf4, #7943e3); border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 650; }
+.profile-identity h1 { font-size: 14px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0; margin: 0 0 3px; }
+.profile-identity span { color: #aa97bb; font-size: 12px; }
+.profile-fact { display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--line); padding: 15px 0; font-size: 11px; color: #7e6a8f; }
+.profile-fact svg { color: #a77be0; width: 17px; height: 17px; }
+.profile-fact b { margin-left: auto; max-width: 55%; text-align: right; font-size: 10px; font-weight: 400; color: #af9fbb; }
+.profile-interests-label { font-size: 12px; font-weight: 450; color: #aa98b8; letter-spacing: 0; margin-top: 23px; }
+.profile-menu-list { margin-top: 34px; }
+.profile-menu { border: 0; border-bottom: 1px solid var(--line); background: none; width: 100%; padding: 16px 0; display: flex; align-items: center; gap: 10px; color: #6e597f; font-size: 12px; text-align: left; }
+.profile-menu span { color: #a175df; }
+.profile-menu > svg:last-child { margin-left: auto; color: #bdacc9; width: 14px; }
+.profile-menu.logout, .profile-menu.logout span { color: #eb78a3; }
+.profile-menu.logout > svg:last-child { display: none; }
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #806a93; font-size: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.help-item { background: white; border: 1px solid var(--line); padding: 14px; border-radius: 14px; margin: 12px 0; font-size: 12px; }
+.help-item summary { cursor: pointer; color: #79518f; font-weight: 600; }
+.help-item p { margin-top: 12px; }
+
+/* 8. Authentication, splash and bottom navigation. */
+.auth-wordmark { justify-content: center; font-size: 36px; padding: 15px 0 5px; }
+.campus-art { width: calc(100% + 38px); max-width: none; height: 181px; object-fit: cover; margin: 17px -19px 8px; }
+.welcome { font-size: 25px; text-align: center; margin: 10px 0 5px; }
+.welcome-subtitle { font-size: 12px; text-align: center; margin-bottom: 24px; }
+.login-options { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin: -2px 0 10px; }
+.login-options label { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+.login-options .text-button { font-size: 10px; }
+.auth-footer { text-align: center; font-size: 12px; margin: 19px 0; }
+.auth-footer .text-button { font-size: 12px; }
+.demo-accounts { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px; font-size: 11px; margin-top: 16px; }
+.demo-accounts summary { cursor: pointer; }
+.demo-accounts p { font-size: 10px; line-height: 1.7; margin: 12px 0; overflow-wrap: anywhere; }
+.demo-accounts .pill { padding: 6px 10px; margin: 3px; font-size: 9px; }
+.segmented { display: flex; background: var(--lavender); padding: 4px; border-radius: 14px; margin: 16px 0; }
+.segmented button { border: 0; background: none; color: #816694; flex: 1; padding: 10px; font-size: 11px; border-radius: 10px; }
+.segmented button.active { background: var(--purple); color: white; }
+.navigation { flex-shrink: 0; display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line); padding: 10px 7px 13px; }
+.nav-item { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; color: #8d789e; padding: 0 1px; }
+.nav-item svg { width: 21px; height: 21px; }
+.nav-item small { font-size: 9px; }
+.nav-item.active { color: var(--purple); }
+.nav-item.active::after { content: ''; position: absolute; width: 24px; height: 2px; background: var(--purple); border-radius: 5px; bottom: -8px; }
+.splash { position: absolute; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(ellipse at top, #e6d6fa, #fff); animation: fade-splash 1s both; }
+.splash-mark { background: var(--purple); color: white; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 24px; font-size: 28px; font-weight: 800; margin-bottom: 20px; }
+.splash .wordmark { font-size: 35px; }
+.splash p { color: #90759e; font-size: 12px; margin-top: 9px; }
+@keyframes fade-splash { 0%, 75% { opacity: 1; } 100% { opacity: 0; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (min-width: 600px) { body { background: #eee4f7; } .app-shell { box-shadow: 0 20px 60px #351b5520; } }
+
+/* 9. Category-coloured discovery cards — v6.1. */
+[data-category] { --event-colour: #7947ce; --event-soft: #f2e9ff; --event-line: #e3d4f7; --event-glow: #e9d9ff; }
+[data-category='Academic'] { --event-colour: #547bcc; --event-soft: #edf3ff; --event-line: #dce6fa; --event-glow: #deebff; }
+[data-category='Sports'] { --event-colour: #259a88; --event-soft: #eaf9f3; --event-line: #cfece4; --event-glow: #d7f3e8; }
+[data-category='Career'] { --event-colour: #d4853c; --event-soft: #fff4e8; --event-line: #f5e0c8; --event-glow: #ffe8cf; }
+[data-category='Arts'] { --event-colour: #c66aaa; --event-soft: #fff0f9; --event-line: #f2d9eb; --event-glow: #fce0f2; }
+[data-category='Community'] { --event-colour: #399cae; --event-soft: #eaf8fb; --event-line: #d2ebf1; --event-glow: #d8f0f5; }
+.colourful-event { position: relative; overflow: hidden; border: 1px solid var(--event-line); background: linear-gradient(140deg, var(--event-soft), #fff 66%); border-radius: 21px; padding: 16px; margin: 14px 0; box-shadow: 0 5px 17px #4b276307; }
+.colourful-event::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--event-colour); opacity: .8; }
+.colour-card-heading { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.colour-event-icon { width: 43px; height: 43px; border-radius: 14px; background: linear-gradient(130deg, var(--event-glow), var(--event-soft)); color: var(--event-colour); display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--event-line); }
+.colour-event-icon svg { width: 23px; height: 23px; }
+.colour-organizer { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.colour-category { font-size: 9px; color: var(--event-colour); text-transform: uppercase; letter-spacing: 1px; font-weight: 750; }
+.colour-club { font-size: 10px; color: #9686a3; }
+.colour-bookmark { display: grid; place-items: center; width: 31px; height: 33px; color: var(--event-colour); border-radius: 10px; border: 1px solid var(--event-line); background: #ffffffbd; padding: 5px; }
+.colour-bookmark.is-saved { color: var(--event-colour); background: var(--event-soft); }
+.colour-bookmark svg { width: 17px; height: 17px; }
+.colourful-event .listing-title { font-size: 17px; font-weight: 750; line-height: 1.3; letter-spacing: -.3px; margin: 0 0 12px; }
+.colour-event-meta { display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #877791; }
+.colour-event-meta > span { display: flex; align-items: center; gap: 8px; }
+.colour-event-meta svg { color: var(--event-colour); width: 15px; height: 15px; }
+.colour-match { display: flex; align-items: flex-start; gap: 6px; background: var(--event-soft); border: 1px solid var(--event-line); border-radius: 10px; padding: 8px; font-size: 9px; color: var(--event-colour); line-height: 1.5; margin: 12px 0; }
+.colour-match svg { width: 13px; height: 13px; }
+.colour-capacity { display: flex; justify-content: space-between; align-items: center; gap: 7px; font-size: 10px; color: #a08aae; margin: 16px 0 8px; }
+.colour-capacity > span { display: inline-flex; align-items: center; gap: 5px; }
+.colour-capacity svg { width: 13px; height: 13px; color: var(--event-colour); }
+.colour-status { color: var(--event-colour); background: var(--event-soft); border: 1px solid var(--event-line); border-radius: 20px; padding: 4px 7px; font-size: 9px; }
+.colour-status.confirmed { color: #328b70; background: #eaf7ef; border-color: #d4eddf; }
+.colour-status.confirmed svg { color: #328b70; }
+.colour-progress { height: 5px; border-radius: 8px; background: var(--event-soft); border: 1px solid var(--event-line); overflow: hidden; }
+.colour-progress > i { display: block; height: 100%; border-radius: 8px; background: var(--event-colour); }
+.colour-card-footer { border-top: 1px solid var(--event-line); padding-top: 11px; margin-top: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.availability { display: inline-flex; align-items: center; gap: 5px; color: #a08fa8; font-size: 9px; line-height: 1.4; }
+.availability > i { width: 5px; height: 5px; border-radius: 50%; background: var(--event-colour); flex-shrink: 0; }
+.availability.closed { color: #b58c98; }
+.availability.closed > i { background: #c792a3; }
+.colour-view { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--event-colour); background: var(--event-soft); border: 1px solid var(--event-line); border-radius: 10px; padding: 8px 10px; font-size: 10px; font-weight: 650; }
+.colour-view svg { width: 13px; height: 13px; }
+.event-row .event-tile { color: var(--event-colour); background: var(--event-soft); border: 1px solid var(--event-line); }
+.event-row .category-tag { color: var(--event-colour); background: var(--event-soft); }
+
+/* 10. V6.2 — richer notifications and a dedicated university admin view. */
+[data-tone] { --alert-ink: #7842c9; --alert-soft: #f1e8fc; --alert-line: #e6d7f6; }
+[data-tone='green'] { --alert-ink: #25886e; --alert-soft: #e8f6ef; --alert-line: #cde9dc; }
+[data-tone='blue'] { --alert-ink: #497cc7; --alert-soft: #eaf2fd; --alert-line: #d2e1f8; }
+[data-tone='amber'] { --alert-ink: #b9812f; --alert-soft: #fff5e1; --alert-line: #f1e1bb; }
+[data-tone='rose'] { --alert-ink: #c06285; --alert-soft: #ffedf3; --alert-line: #f0d1de; }
+.notification-header > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.notification-header h1 { font-size: 27px; margin-bottom: 9px; }
+.notification-header > p { font-size: 14px; color: #8c769d; line-height: 1.5; }
+.notification-count { font-size: 12px; font-weight: 650; color: #8652c7; background: #eee3fc; padding: 6px 10px; border-radius: 18px; white-space: nowrap; }
+.notification-summary { display: flex; align-items: center; gap: 10px; padding: 15px 13px; margin: 22px 0 17px; background: linear-gradient(110deg, #eee2fc, #fff4e9); border: 1px solid #e8d8f4; border-radius: 18px; }
+.summary-icon { color: #864ccc; background: #ffffffa8; border-radius: 13px; width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0; }
+.notification-summary > div { flex: 1; }
+.notification-summary b { display: block; font-size: 13px; line-height: 1.4; }
+.notification-summary > div > span { display: block; font-size: 12px; color: #a18bb1; margin-top: 4px; }
+.notification-summary .text-button { font-size: 12px; max-width: 75px; line-height: 1.5; }
+.notification-summary > svg { color: #84985d; width: 20px; }
+.notification-filter-row { display: flex; gap: 8px; }
+.notification-filter-row .pill { font-size: 13px; min-height: 38px; padding: 8px 20px; }
+.notification-group { font-size: 13px; color: #a58cb7; font-weight: 600; letter-spacing: .3px; margin: 23px 2px 10px; }
+.rich-notification { position: relative; display: flex; gap: 11px; background: #fff; border: 1px solid #ebe1f4; border-radius: 18px; padding: 15px 12px; margin: 11px 0; box-shadow: 0 4px 14px #563d7306; overflow: hidden; }
+.rich-notification.unread { background: linear-gradient(130deg, var(--alert-soft), #fff 70%); border-color: var(--alert-line); }
+.rich-notification.unread::before { content: ''; width: 3px; position: absolute; left: 0; top: 15px; bottom: 15px; border-radius: 4px; background: var(--alert-ink); }
+.notification-type-icon { color: var(--alert-ink); background: var(--alert-soft); border: 1px solid var(--alert-line); width: 37px; height: 37px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.notification-type-icon svg { width: 19px; height: 19px; }
+.notification-content { flex: 1; min-width: 0; }
+.notification-meta { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 11px; color: var(--alert-ink); margin-bottom: 7px; }
+.notification-meta time { display: inline; margin: 0; font-size: 11px; color: #ad99bd; }
+.notification-content > strong { display: block; font-size: 15px; line-height: 1.35; margin-bottom: 6px; color: #32223f; }
+.notification-body { display: block; font-size: 13px; line-height: 1.65; color: #917c9f; }
+.notification-event { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; border-radius: 11px; background: #ffffffad; border: 1px solid var(--alert-line); padding: 9px; }
+.notification-event > span { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #997fac; }
+.notification-event svg { width: 13px; height: 13px; color: var(--alert-ink); }
+.notification-action-label { display: block; color: var(--alert-ink); font-size: 12px; font-weight: 650; margin-top: 11px; }
+.notification-unread { width: 6px; height: 6px; border-radius: 50%; background: var(--alert-ink); position: absolute; right: 12px; top: 13px; }
+.notification-empty { text-align: center; padding: 25px 15px; margin: 22px 0; border: 1px dashed #dbc9ee; border-radius: 21px; background: #ffffff80; }
+.notification-empty > span { width: 68px; height: 68px; border-radius: 24px; background: linear-gradient(130deg, #eee0fb, #fff0db); display: grid; place-items: center; color: #9a65ce; margin: 0 auto 19px; }
+.notification-empty > span svg { width: 30px; height: 30px; }
+.notification-empty h2 { font-size: 18px; margin-bottom: 10px; }
+.notification-empty p { font-size: 14px; color: #a48bb4; }
+.reminder-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.6; color: #ac98ba; padding: 12px 0; margin-top: 15px; }
+.reminder-note svg { width: 15px; height: 15px; margin-top: 3px; }
+.toast { border-color: var(--alert-line); padding: 14px 32px 16px 12px; gap: 10px; overflow: hidden; background: linear-gradient(120deg, #fff, var(--alert-soft)); box-shadow: 0 12px 30px #40285536; }
+.toast-category { color: var(--alert-ink); background: var(--alert-soft); border: 1px solid var(--alert-line); display: grid; place-items: center; height: 39px; width: 39px; border-radius: 13px; flex-shrink: 0; }
+.toast-category svg { width: 21px; height: 21px; }
+.toast-content { flex: 1; min-width: 0; }
+.toast-eyebrow { display: block; color: var(--alert-ink); font-size: 10px; font-weight: 650; margin-bottom: 5px; }
+.toast-content b { font-size: 14px; color: #33223f; margin-bottom: 5px; line-height: 1.3; }
+.toast-content small { font-size: 12px; color: #8f779e; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.toast-hint { display: block; font-size: 11px; color: var(--alert-ink); font-weight: 600; margin-top: 9px; }
+.toast-close { border: 0; background: #ffffffbd; color: #9b85ab; position: absolute; top: 8px; right: 7px; border-radius: 8px; width: 24px; height: 24px; font-size: 20px; padding: 0; line-height: 1; }
+.toast-timer { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--alert-ink); opacity: .5; transform-origin: left; }
+.toast.visible .toast-timer { animation: toastCountdown var(--toast-duration, 4.5s) linear forwards; }
+@keyframes toastCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.admin-heading { display: flex; align-items: center; gap: 10px; margin: 5px 0 20px; }
+.admin-heading > div { flex: 1; }
+.admin-heading h1 { font-size: 22px; margin: 5px 0 0; }
+.admin-heading .eyebrow { font-size: 9px; }
+.admin-avatar { width: 45px; height: 45px; background: #ebe0fa; border: 1px solid #dfcef2; border-radius: 15px; color: #8150c2; display: grid; place-items: center; }
+.admin-avatar svg { width: 26px; height: 26px; }
+.admin-hero { position: relative; background: linear-gradient(125deg, #6736c3, #8455cf); padding: 20px; border-radius: 22px; color: #fff; overflow: hidden; }
+.admin-hero::after { content: ''; width: 140px; height: 140px; border-radius: 50%; position: absolute; right: -75px; top: -65px; border: 23px solid #ffffff0c; }
+.admin-hero > span { font-size: 10px; letter-spacing: 1.7px; color: #dcc8f5; }
+.admin-hero h2 { font-size: 24px; line-height: 1.2; margin: 11px 0; max-width: 88%; }
+.admin-hero > p { color: #e6d7f5; font-size: 13px; line-height: 1.6; }
+.admin-hero > div { font-size: 11px; color: #e5d5f9; margin-top: 16px; display: flex; gap: 5px; align-items: center; }
+.admin-hero b { font-size: 16px; color: #fff; }
+.admin-hero i { height: 12px; width: 1px; background: #ffffff45; margin: 0 5px; }
+.admin-stats { margin: 15px 0; }
+.admin-stats small { font-size: 11px; }
+.admin-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px; }
+.admin-shortcut { background: #fff; color: #8c60b4; border: 1px solid #e4d5f1; border-radius: 14px; padding: 12px 8px; display: flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; line-height: 1.4; }
+.admin-shortcut svg { width: 18px; height: 18px; }
+.request-count { font-size: 11px; background: #fff1d8; color: #ba8a3e; border-radius: 15px; padding: 5px 8px; }
+.club-request { background: #fff; border: 1px solid #e8dcf5; border-radius: 18px; padding: 14px; margin: 13px 0; }
+.request-header { display: flex; align-items: center; gap: 9px; }
+.request-header > span { background: #f2e9fc; color: #9765cf; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
+.request-header > div { flex: 1; }
+.request-header b { display: block; font-size: 14px; }
+.request-header small { display: block; font-size: 11px; color: #b29bbf; margin-top: 3px; }
+.request-header i { font-size: 10px; font-style: normal; color: #bf913f; background: #fff3dd; border-radius: 10px; padding: 5px 7px; }
+.club-request > p { color: #a58ab6; font-size: 12px; margin-top: 13px; overflow-wrap: anywhere; }
+.request-verification { color: #6c9b88; font-size: 11px; display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+.request-verification svg { width: 13px; height: 13px; }
+.club-request .button-row { margin-bottom: 0; }
+.admin-clear { text-align: center; border: 1px dashed #dac8ee; border-radius: 18px; padding: 20px 16px; background: #ffffff6b; }
+.admin-clear > span { display: block; color: #8ab29e; margin-bottom: 10px; }
+.admin-clear > span svg { width: 28px; height: 28px; }
+.admin-clear b { font-size: 14px; }
+.admin-clear p { font-size: 12px; color: #ad96bb; margin-top: 6px; }
+
+/* V6.3 — programme banners and reviewed public answers. */
+.banner-upload{padding:14px;margin-bottom:20px;background:var(--background);border:1px dashed #cbb3ef;border-radius:16px}
+.banner-upload input[type=file]{padding:12px;width:100%;background:white;font-size:13px}
+.banner-upload input::file-selector-button{border:0;border-radius:8px;padding:8px;margin-right:8px;background:var(--lavender);color:var(--purple-dark);cursor:pointer}
+.banner-preview{width:100%;max-height:300px;object-fit:contain;background:white;border-radius:12px;margin-top:12px}
+.banner-error{color:#b32650;font-size:13px;margin-top:8px}
+.listing-banner{width:100%;max-height:230px;object-fit:contain;background:white;border-radius:13px;margin-bottom:14px}
+.event-thumb{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.feature-art.uploaded-feature{width:41%;max-height:155px;object-fit:contain;border-radius:12px;background:white;padding:4px}
+.detail-art.has-banner{height:auto;min-height:0;background:white}.detail-art.has-banner img{width:100%;height:auto;max-height:450px;object-fit:contain}
+.public-qa{margin-top:24px}.public-qa>.muted{margin:0 0 14px}.qa-card{margin-top:12px;border-color:#ded0f2}
+.qa-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.qa-badge{display:flex;gap:5px;align-items:center;color:var(--purple-dark);font-size:12px;font-weight:650}.qa-badge svg{width:16px;height:16px}
+.qa-hidden{color:#966200;background:#fff4d7;padding:4px 8px;border-radius:8px;font-size:12px}
+.qa-card h3{font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.qa-answer{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #c7afe9;padding-left:12px;margin-top:12px}
+.qa-controls{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.qa-empty{font-size:13px;line-height:1.6;padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.qa-consent{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.6;margin:12px 0;color:var(--muted)}
+.qa-consent input{width:16px;height:16px;flex:0 0 16px;margin-top:2px;accent-color:var(--purple)}
+.question-moderation{margin:-4px 0 12px;color:var(--muted);font-size:11px}.qa-editor h3{margin:10px 0;font-size:18px}
+.chat-message{white-space:pre-wrap;overflow-wrap:anywhere}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <main id="screen" class="screen"></main>
+    <nav id="navigation" class="navigation" aria-label="Main navigation"></nav>
+    <div id="splash" class="splash" aria-hidden="true"><div class="splash-mark">CR</div><div class="wordmark">Camp<span>Rush</span></div><p>Your campus. Your opportunities.</p></div>
+  </div>
+<script>
+/* data.js — sample records and browser persistence. No backend is connected. */
+window.CampRushData = (() => {
+  const STORAGE_KEY = 'camprush_v6_database';
+  const categories = ['Tech', 'Arts', 'Sports', 'Community', 'Career', 'Academic'];
+  const formats = ['Workshop', 'Seminar', 'Sports Day', 'Hackathon', 'Internship', 'Community', 'Other'];
+  const faculties = ['All faculties', 'Computer & Mathematical Sciences', 'Business & Management', 'Accountancy', 'Administrative Science', 'Art & Design'];
+  const clubs = [{
+    id: 'cosmic',
+    name: 'COSMIC',
+    category: 'Tech',
+    symbol: '🪐'
+  }, {
+    id: 'mpp',
+    name: 'MPP',
+    category: 'Academic',
+    symbol: '🏛️'
+  }, {
+    id: 'sports',
+    name: 'Sports Club',
+    category: 'Sports',
+    symbol: '🏅'
+  }, {
+    id: 'arts',
+    name: 'Arts Society',
+    category: 'Arts',
+    symbol: '🎭'
+  }, {
+    id: 'community',
+    name: 'Red Crescent',
+    category: 'Community',
+    symbol: '🤝'
+  }];
+  function dateAfter(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+  function seed() {
+    const defaults = {
+      verified: true,
+      approval: 'approved',
+      faculty: faculties[1],
+      interests: ['Tech', 'Career'],
+      preferredFormat: 'Any',
+      reminders: {
+        upcoming: true,
+        deadline: true
+      }
+    };
+    const user = (id, name, email, role, hash, extra = {}) => ({
+      ...defaults,
+      id,
+      name,
+      email,
+      role,
+      salt: `${id}|`,
+      passwordHash: hash,
+      matric: '',
+      clubId: '',
+      ...extra
+    });
+    const event = (id, title, clubId, category, days, startTime, endTime, extra = {}) => ({
+      id,
+      title,
+      clubId,
+      category,
+      date: dateAfter(days),
+      startTime,
+      endTime,
+      format: 'Workshop',
+      faculty: 'All faculties',
+      venue: 'Student Centre',
+      registrationMode: 'limited',
+      capacity: 30,
+      deadline: `${dateAfter(days)}T${startTime}`,
+      description: 'Join fellow students, build your skills and explore something new.',
+      contactName: '',
+      contactPhone: '',
+      registrations: [],
+      attended: [],
+      reminderUsers: [],
+      checkInOpen: false,
+      checkInCode: String(4500 + id),
+      createdAt: Date.now(),
+      ...extra
+    });
+    return {
+      schemaVersion: 6,
+      users: [user('student-alif', 'Alif', 'alif@student.uitm.edu.my', 'student', '74f56e8254f3060663d74e10a66097a88763d9f4b3461981b38a34bf7baa820f', {
+        matric: '2026123456'
+      }), user('student-danish', 'Danish', 'danish@student.uitm.edu.my', 'student', 'f420d17123144376d9abdd9dbd08313be50245351607a95abe5dc9ea5c337864', {
+        matric: '2026654321'
+      }), user('club-cosmic', 'COSMIC Committee', 'cosmic@camprush.my', 'organizer', 'a6fb00bc9c9a6a107025cb16ac045f7e35148d6e4001b536de84bd3d7e988561', {
+        clubId: 'cosmic'
+      }), user('club-arts', 'Arts Society Committee', 'arts@camprush.my', 'organizer', '79525f6c600642e0d6174a237dab01a950a742499d0a9c75a56e8efad9514339', { clubId: 'arts', approval: 'pending' }), user('admin', 'Campus Administrator', 'admin@camprush.my', 'admin', 'fa359a53a5b9667c18af61289a6e0768db95656ac8f916d7f5b31fe93da93925')],
+      events: [event(1, 'Introduction to AI Workshop', 'cosmic', 'Tech', 7, '14:00', '15:30', {
+        venue: 'Computer Lab 1',
+        registrations: ['student-alif'],
+        description: 'Explore practical AI concepts through guided activities. Suitable for beginners; bring your laptop.'
+      }), event(2, 'Career Readiness Talk', 'mpp', 'Career', 9, '10:00', '11:30', {
+        format: 'Seminar',
+        capacity: 80,
+        description: 'Get ready for internships with resume tips and practical interview guidance.'
+      }), event(3, 'Campus Innovation Challenge', 'cosmic', 'Tech', 10, '09:00', '17:00', {
+        format: 'Hackathon',
+        capacity: 40,
+        venue: 'Innovation Lab',
+        faculty: faculties[1]
+      }), event(4, 'Inter-Faculty Futsal Finals', 'sports', 'Sports', 3, '20:00', '22:00', {
+        format: 'Sports Day',
+        registrationMode: 'walkin',
+        capacity: 0,
+        venue: 'Futsal Court'
+      }), event(5, 'Open Mic Night', 'arts', 'Arts', 4, '20:00', '22:00', {
+        format: 'Other',
+        registrationMode: 'walkin',
+        capacity: 0,
+        venue: 'Dataran Siswa'
+      }), event(6, 'Python Foundations', 'cosmic', 'Tech', -7, '14:00', '16:00', {
+        registrations: ['student-alif'],
+        attended: ['student-alif'],
+        venue: 'Computer Lab 1'
+      }), event(7, 'Student Town Hall', 'mpp', 'Academic', 1, '14:00', '15:30', {
+        format: 'Seminar',
+        capacity: 150,
+        registrations: ['student-alif'],
+        venue: 'Dewan Seminar'
+      })],
+      follows: {
+        'student-alif': ['cosmic', 'sports']
+      },
+      saved: {},
+      announcements: [],
+      notifications: [
+        { id: 'sample-rsvp', recipients: ['student-alif'], title: 'RSVP confirmed', body: 'You are registered for Introduction to AI Workshop. Your seat is reserved.', eventId: 1, readBy: [], createdAt: Date.now() - 240000 },
+        { id: 'sample-organizer', recipients: ['club-cosmic'], title: 'New registration', body: 'Alif joined Introduction to AI Workshop. Review the participant list before check-in.', eventId: 1, readBy: [], createdAt: Date.now() - 240000 },
+        { id: 'sample-admin', recipients: ['admin'], title: 'Club access request', body: 'Arts Society has requested organizer access. Review the verified demo account.', eventId: null, readBy: [], createdAt: Date.now() - 600000 }
+      ],
+      messages: [],
+      publicQA: [],
+      reminderLog: []
+    };
+  }
+  function load() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (stored?.schemaVersion === 6 && Array.isArray(stored.users)) return stored;
+    } catch (_) {/* Start with sample records if storage is unavailable. */}
+    return seed();
+  }
+  function save(database) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  return {
+    STORAGE_KEY,
+    categories,
+    formats,
+    faculties,
+    clubs,
+    dateAfter,
+    seed,
+    load,
+    save
+  };
+})();
+
+</script>
+<script>
+/* ui.js — small reusable HTML helpers. Escape user text at the rendering boundary. */
+window.CampRushUI = (() => {
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+  const paths = {
+    home: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+    search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v6m8-6v6"/>',
+    bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    bell: '<path d="M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4"/>',
+    user: '<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>',
+    ticket: '<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM12 5v3m0 3v2m0 3v3"/>',
+    spark: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
+    filter: '<path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+    pin: '<path d="M19 9c0 6-7 12-7 12S5 15 5 9a7 7 0 0 1 14 0z"/><circle cx="12" cy="9" r="2"/>',
+    people: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/>',
+    settings: '<path d="m9 3 6 0 1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/><circle cx="12" cy="12" r="3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/>',
+    logout: '<path d="M9 4H4v16h5m5-13 5 5-5 5m-6-5h11"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
+    edit: '<path d="m14 5 5 5M4 20l1-6L17 2l5 5L10 19z"/>',
+    chart: '<path d="M4 21V10h4v11m2 0V3h4v18m2 0V7h4v14"/>',
+    arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    graduation: '<path d="m2 8 10-5 10 5-10 5zM6 10v7q6 5 12 0v-7M2 8v10"/>'
+  };
+  const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
+  function button(label, action, value = '', className = 'button secondary', extra = '') {
+    return `<button type="button" class="${className}" data-action="${action}" data-value="${escape(value)}" ${extra}>${label}</button>`;
+  }
+  const date = value => new Date(`${value}T00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short'
+  });
+  function time(value) {
+    return new Date(`2000-01-01T${value}`).toLocaleTimeString('en-GB', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    }).toUpperCase();
+  }
+  const empty = text => `<div class="empty">${icon('calendar')}<p>${escape(text)}</p></div>`;
+  const options = (items, selected) => items.map(item => `<option value="${escape(item)}" ${item === selected ? 'selected' : ''}>${escape(item)}</option>`).join('');
+  function field(label, name, value = '', type = 'text', extra = '') {
+    return `<label class="field">${label}<input name="${name}" type="${type}" value="${escape(value)}" ${extra}></label>`;
+  }
+  // One visual language for both popup alerts and notification history.
+  function notificationMeta(title) {
+    const text = String(title).toLowerCase();
+    if (/cancel|removed|reject/.test(text)) return { icon: 'ticket', tone: 'rose', label: 'Registration update' };
+    if (/confirm|approved|attendance/.test(text)) return { icon: 'check', tone: 'green', label: 'Confirmation' };
+    if (/closing|deadline/.test(text)) return { icon: 'calendar', tone: 'amber', label: 'Deadline reminder' };
+    if (/upcoming|check-in/.test(text)) return { icon: 'calendar', tone: 'blue', label: 'Event reminder' };
+    if (/question|replied|message/.test(text)) return { icon: 'people', tone: 'blue', label: 'Conversation' };
+    if (/club access/.test(text)) return { icon: 'people', tone: 'amber', label: 'Club request' };
+    if (/new event|event updated|new registration/.test(text)) return { icon: 'ticket', tone: 'purple', label: 'Event update' };
+    return { icon: 'bell', tone: 'purple', label: 'Campus notice' };
+  }
+  function relativeTime(value) {
+    const minutes = Math.max(0, Math.floor((Date.now() - value) / 60000));
+    if (!minutes) return 'Just now';
+    if (minutes < 60) return minutes + ' min ago';
+    if (minutes < 1440) return Math.floor(minutes / 60) + ' hr ago';
+    return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+  return {
+    notificationMeta,
+    relativeTime,
+    escape,
+    icon,
+    button,
+    date,
+    time,
+    empty,
+    options,
+    field
+  };
+})();
+
+</script>
+<script>
+/* views.js — page templates only. Event handling and data changes live in app.js. */
+window.CampRushViews = (() => {
+  const {
+    escape: esc,
+    icon,
+    button,
+    date,
+    time,
+    empty,
+    options,
+    field
+  } = CampRushUI;
+  const {
+    categories,
+    formats,
+    faculties,
+    clubs
+  } = CampRushData;
+  const club = id => clubs.find(item => item.id === id);
+  const section = (title, action = '') => `<div class="section-heading"><h2>${title}</h2>${action}</div>`;
+  const back = (label, page) => button(`‹ ${label}`, 'navigate', page, 'text-button');
+  const select = (label, name, items, selected) => `<label class="field">${label}<select name="${name}">${options(items, selected)}</select></label>`;
+  function interestInputs(selected = []) {
+    return `<div class="interest-grid">${categories.map(item => `<label><input type="checkbox" name="interests" value="${item}" ${selected.includes(item) ? 'checked' : ''}>${item}</label>`).join('')}</div>`;
+  }
+  function header(A) {
+    return `<header class="app-header"><div class="wordmark">${icon('graduation')}Camp<span>Rush</span></div><div class="header-actions">${button(icon('bell') + (A.unread ? '<i class="unread-dot"></i>' : ''), 'navigate', 'alerts', 'icon-button', 'aria-label="Notifications"')}${button('<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCA4MCI+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiNlZWUxZmYiLz48cGF0aCBkPSJNMTAgODBxMi0yNyAzMC0yN3QzMCAyNyIgZmlsbD0iIzcxNDBjYSIvPjxwYXRoIGQ9Im0yNiA1NyAxNCAxMyAxNS0xNCIgZmlsbD0iI2FiODNlYiIvPjxwYXRoIGQ9Ik0zMSA0OHYxMnE5IDEyIDE4IDBWNDgiIGZpbGw9IiNlOGFlODgiLz48ZWxsaXBzZSBjeD0iNDAiIGN5PSIzNCIgcng9IjE5IiByeT0iMjQiIGZpbGw9IiNlZmJkOTgiLz48cGF0aCBkPSJNMjAgMzVRMTAgMyAzOCA3cTMxLTQgMjMgMzFsLTctMTdxLTE2IDktMzAtMXoiIGZpbGw9IiM0MTMwNDQiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjM1IiByPSIyIiBmaWxsPSIjNDkzMDQ5Ii8+PGNpcmNsZSBjeD0iNDgiIGN5PSIzNSIgcj0iMiIgZmlsbD0iIzQ5MzA0OSIvPjxwYXRoIGQ9Ik0zNCA0N3E3IDUgMTMtMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTE2MDVkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" alt="Profile">', 'navigate', 'profile', 'avatar-button', 'aria-label="Open profile"')}</div></header>`;
+  }
+  const programmeImage = event => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(event.banner || '') ? event.banner : 'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTkwIDE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNkM2I5ZmYiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjUiPjxyZWN0IHg9IjQwIiB5PSIyMCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ1IiByeD0iOSIvPjxwYXRoIGQ9Ik01MyAxM3Y3bTEyLTd2N20xMi03djdNMzIgMzRoOG0tOCAxM2g4TTUyIDY2djdtMTMtN3Y3Ii8+PC9nPjx0ZXh0IHg9IjUwIiB5PSI1MiIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI1IiBmaWxsPSIjZTVkNWZmIiBvcGFjaXR5PSIuOCI+QUk8L3RleHQ+PHBhdGggZmlsbD0iI2QyYjlmMiIgZD0iTTEyIDEyM2g4MmwtOC01Mkg4eiIvPjxwYXRoIGZpbGw9IiM2NzQ0YTkiIGQ9Ik0yMCAxMTRoNjJsLTYtMzZIMTd6Ii8+PHRleHQgeD0iMjgiIHk9IjEwMyIgZmlsbD0iI2U3ZDRmZiIgZm9udC1zaXplPSIyNCI+4oyYPC90ZXh0PjxwYXRoIGZpbGw9IiNiNDliZDciIGQ9Ik00IDEyNGg5NXY3SDR6Ii8+PHBhdGggZmlsbD0iI2RkZDJmMiIgZD0iTTExNCA5NHEtMjEgOS0xOSA0Mmg2N3E0LTM1LTE4LTQzeiIvPjxyZWN0IHg9Ijk3IiB5PSI0OCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjU4IiByeD0iMjgiIGZpbGw9IiNmNGVhZmEiLz48cmVjdCB4PSIxMDQiIHk9IjYwIiB3aWR0aD0iNTUiIGhlaWdodD0iMzQiIHJ4PSIxNyIgZmlsbD0iIzQyMzE2MCIvPjxlbGxpcHNlIGN4PSIxMjAiIGN5PSI3NSIgcng9IjUiIHJ5PSI4IiBmaWxsPSIjY2FiNWZmIi8+PGVsbGlwc2UgY3g9IjE0NSIgY3k9Ijc1IiByeD0iNSIgcnk9IjgiIGZpbGw9IiNjYWI1ZmYiLz48cGF0aCBzdHJva2U9IiNmMWUyZmYiIHN0cm9rZS13aWR0aD0iNiIgZD0ibTEzMyA0OCAyLTEzIi8+PGNpcmNsZSBjeD0iMTM2IiBjeT0iMzEiIHI9IjUiIGZpbGw9IiNmZmMwODQiLz48ZWxsaXBzZSBjeD0iOTgiIGN5PSI4MCIgcng9IjgiIHJ5PSIxMyIgZmlsbD0iI2FlOTFkOSIvPjxlbGxpcHNlIGN4PSIxNjYiIGN5PSI4MCIgcng9IjgiIHJ5PSIxMyIgZmlsbD0iI2FlOTFkOSIvPjxwYXRoIGZpbGw9IiNhODhhY2IiIGQ9Im0xMTIgMTExIDIwIDkgMTQtMTAtNSAyNGgtMjZ6Ii8+PHJlY3QgeD0iNDkiIHk9IjEzOSIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIxNiIgcng9IjciIGZpbGw9IiNmZmIzNmMiLz48cmVjdCB4PSI2MiIgeT0iMTU1IiB3aWR0aD0iMTE4IiBoZWlnaHQ9IjE1IiByeD0iNyIgZmlsbD0iI2Y0ZTZmNyIvPjxyZWN0IHg9IjY5IiB5PSIxMzAiIHdpZHRoPSIxMDkiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjZDRiOGZhIi8+PHBhdGggc3Ryb2tlPSIjZmZjMjY4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0ibTE2OSAyNiA5LTltLTIwIDUgMi0xMm0xOCAzMCA5LTIiLz48L3N2Zz4=';
+  function eventRow(A, event, reason = '') {
+    const categoryIcons = {
+      Tech: 'spark',
+      Career: 'ticket',
+      Sports: 'people',
+      Academic: 'graduation',
+      Community: 'people',
+      Arts: 'spark'
+    };
+    return `<article class="event-row" data-category="${esc(event.category)}"><div class="event-tile ${event.category === 'Career' ? 'peach' : ''}">${event.banner ? `<img class="event-thumb" src="${esc(programmeImage(event))}" alt="">` : icon(categoryIcons[event.category])}</div><div class="event-row-content">${button(esc(event.title), 'details', event.id, 'event-title')}<span class="muted event-date">${icon('calendar')}${date(event.date)} · ${time(event.startTime)}</span>${reason ? `<small class="match-reason">${esc(reason)}</small>` : ''}</div><span class="category-tag">${esc(event.category)}</span>${button(icon('chevron'), 'details', event.id, 'icon-button', 'aria-label="View ' + esc(event.title) + '"')}</article>`;
+  }
+  // Event cards use the same category colours and metadata icons everywhere.
+  function fullCard(A, event, explanation = '') {
+    const images = { Tech: 'spark', Career: 'ticket', Sports: 'people', Academic: 'graduation', Community: 'people', Arts: 'spark' };
+    const category = categories.includes(event.category) ? event.category : 'Tech';
+    const walkIn = event.registrationMode === 'walkin';
+    const attended = event.attended.includes(A.user.id);
+    const joined = event.registrations.includes(A.user.id);
+    const closed = !A.isUpcoming(event) || new Date(event.deadline).getTime() <= Date.now();
+    const full = event.capacity && event.registrations.length >= event.capacity;
+    const status = attended ? 'Attended' : joined ? 'Registered' : A.isSaved(event.id) ? 'Saved' : '';
+    const registration = walkIn ? 'Walk-in · no RSVP needed' : closed ? 'Registration closed' : full ? 'All seats filled' : event.capacity ? (event.capacity - event.registrations.length) + ' seats available' : 'Registration open';
+    const progress = event.capacity ? Math.min(100, event.registrations.length / event.capacity * 100) : 0;
+
+    return `
+      <article class="listing-card colourful-event" data-category="${category}">
+        ${event.banner ? `<img class="listing-banner" src="${esc(programmeImage(event))}" alt="${esc(event.title)} banner" loading="lazy">` : ''}
+        <div class="colour-card-heading">
+          <span class="colour-event-icon">${icon(images[category])}</span>
+          <div class="colour-organizer">
+            <span class="colour-category">${esc(category)}</span>
+            <span class="colour-club">${esc(club(event.clubId).name)} · ${esc(event.format)}</span>
+          </div>
+          ${button(icon('bookmark'), 'save-event', event.id, 'colour-bookmark ' + (A.isSaved(event.id) ? 'is-saved' : ''), 'aria-label="' + (A.isSaved(event.id) ? 'Unsave' : 'Save') + ' event"')}
+        </div>
+        ${button(esc(event.title), 'details', event.id, 'listing-title')}
+        <div class="colour-event-meta">
+          <span>${icon('calendar')}<span>${date(event.date)} · ${time(event.startTime)}–${time(event.endTime)}</span></span>
+          <span>${icon('pin')}<span>${esc(event.venue)}</span></span>
+        </div>
+        ${explanation ? `<p class="colour-match">${icon('spark')}<span>${esc(explanation)}</span></p>` : ''}
+        <div class="colour-capacity">
+          <span>${icon(walkIn ? 'people' : 'ticket')}${walkIn ? 'Everyone is welcome' : event.registrations.length + (event.capacity ? ' / ' + event.capacity : '') + ' registered'}</span>
+          ${status ? `<span class="colour-status ${attended || joined ? 'confirmed' : ''}">${icon(attended || joined ? 'check' : 'bookmark')}${status}</span>` : ''}
+        </div>
+        ${event.capacity ? `<div class="colour-progress" aria-label="${Math.round(progress)} percent of seats filled"><i style="width:${progress}%"></i></div>` : ''}
+        <div class="colour-card-footer">
+          <span class="availability ${closed && !walkIn ? 'closed' : ''}"><i></i>${registration}</span>
+          ${button('View event ' + icon('arrow'), 'details', event.id, 'colour-view')}
+        </div>
+      </article>`;
+  }
+
+  function home(A) {
+    const user = A.user;
+    const event = A.db.events.find(item => item.id === 1 && A.isUpcoming(item)) || A.recommended()[0];
+    const shortcuts = [['spark', 'For you', 'recommendations'], ['calendar', 'Calendar', 'calendar'], ['bookmark', 'Saved', 'saved'], ['bell', 'Alerts', 'alerts']];
+    return header(A) + `<p class="greeting">Hello, ${esc(user.name.split(' ')[0])} <span>👋</span></p><h1 class="home-title">Find your next<br><span>campus experience.</span></h1>${button(`${icon('search')}<span>Search events, clubs or topics</span><i>${icon('filter')}</i>`, 'navigate', 'explore', 'search-bar')}<div class="shortcuts">${shortcuts.map(([image, label, target]) => button(`<span>${icon(image)}</span><small>${label}</small>`, 'navigate', target, 'shortcut')).join('')}</div><div class="category-pills">${['All', 'Tech', 'Sports', 'Career'].map(category => button(category, 'home-category', category, 'pill ' + (category === 'All' ? 'active' : ''))).join('')}</div>${section('Featured event', button('View all', 'navigate', 'explore', 'text-button'))}${event ? `<article class="featured-card"><span class="featured-label">${esc(event.category)} ${esc(event.format)}</span>${button(icon('bookmark'), 'save-event', event.id, 'feature-bookmark ' + (A.isSaved(event.id) ? 'is-saved' : ''), 'aria-label="Save featured event"')}<h2>${esc(event.title)}</h2><div class="feature-info"><span>${icon('people')}${esc(club(event.clubId).name)}</span><span>${icon('calendar')}${date(event.date)} · ${time(event.startTime)}</span><span>${icon('pin')}${esc(event.venue)}</span></div><img src="${esc(programmeImage(event))}" class="feature-art ${event.banner ? 'uploaded-feature' : ''}" alt="${esc(event.title)} programme image"><div class="feature-bottom"><div class="seat-info"><div class="progress-track"><i style="width:${event.capacity ? Math.min(100, event.registrations.length / event.capacity * 100) : 0}%"></i></div><small>${event.registrationMode === 'walkin' ? 'Everyone is welcome' : event.registrations.length + (event.capacity ? ' / ' + event.capacity : '') + ' seats filled'}</small></div>${button('View event ' + icon('arrow'), 'details', event.id, 'button orange compact')}</div></article>` : empty('More campus opportunities are on the way.')}${section('Picked for you')}<p class="section-subtitle">Based on your interests</p>${A.recommended().slice(0, 3).map(item => eventRow(A, item)).join('')}${A.db.announcements.slice(0, 2).map(item => `<div class="notice"><b>${esc(item.title)}</b><p>${esc(item.body)}</p></div>`).join('')}`;
+  }
+  function auth(A) {
+    const mode = A.state.authMode;
+    const brand = '<div class="auth-wordmark wordmark">Camp<span>Rush</span></div>';
+    const message = A.state.message ? `<div class="notice ${A.state.messageType}" role="status">${esc(A.state.message)}</div>` : '';
+    const roleChooser = `<div class="segmented">${button('Student', 'signup-role', 'student', A.state.signupRole === 'student' ? 'active' : '')}${button('Club committee', 'signup-role', 'organizer', A.state.signupRole === 'organizer' ? 'active' : '')}</div>`;
+    if (mode === 'signup') return brand + back('Sign in', 'login') + '<h1>Join your campus</h1><p class="muted">Tell us a little about yourself.</p>' + roleChooser + message + `<form data-form="signup">${field('Full name', 'name', '', 'text', 'required autocomplete="name"')}${field('University / club email', 'email', '', 'email', 'required autocomplete="email"')}${A.state.signupRole === 'student' ? field('Matric number', 'matric', '', 'text', 'required pattern="[A-Za-z0-9-]{5,20}"') + select('Faculty', 'faculty', faculties.slice(1), faculties[1]) + '<h2>Your interests</h2>' + interestInputs(['Tech']) + select('Preferred event format', 'preferredFormat', ['Any', ...formats], 'Any') : `<label class="field">Club<select name="clubId">${clubs.map(item => `<option value="${item.id}">${item.name}</option>`).join('')}</select></label>`}${field('Password', 'password', '', 'password', 'required minlength="8" autocomplete="new-password"')}${field('Confirm password', 'confirmPassword', '', 'password', 'required minlength="8" autocomplete="new-password"')}<button class="button primary" type="submit">Create account</button><p class="fine-print">Verification is simulated in this demo. Club accounts also need administrator approval.</p></form>`;
+    if (mode === 'verify') {
+      const user = A.db.users.find(item => item.id === A.state.verifyUserId);
+      return brand + '<h1>Verify your account</h1><p class="muted">' + esc(user?.email) + '</p><div class="notice">Demo only: no email is sent.<br>Verification code: <strong>' + esc(user?.verifyCode) + '</strong></div>' + message + `<form data-form="verify">${field('Six-digit code', 'code', '', 'text', 'required inputmode="numeric" pattern="[0-9]{6}"')}<button class="button primary">Verify account</button></form>` + back('Sign in', 'login');
+    }
+    if (mode === 'forgot') return brand + '<h1>Reset your password</h1><p class="muted">Enter your registered email to start the demo reset flow.</p>' + message + `<form data-form="forgot">${field('Email', 'email', '', 'email', 'required')}<button class="button primary">Get demo code</button></form>` + back('Sign in', 'login');
+    if (mode === 'reset') return brand + '<h1>Choose a new password</h1>' + message + `<form data-form="reset">${field('Reset code', 'code', '', 'text', 'required inputmode="numeric"')}${field('New password', 'password', '', 'password', 'required minlength="8"')}${field('Confirm password', 'confirmPassword', '', 'password', 'required minlength="8"')}<button class="button primary">Save password</button></form>` + back('Sign in', 'login');
+    return brand + '<img class="campus-art" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzYwIDIyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZjZlZGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZGRjN2YzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNza3kpIiBkPSJNMCAwaDM2MHYyMjBIMHoiLz48ZyBmaWxsPSIjZGZjOWY2Ij48Y2lyY2xlIGN4PSIxNSIgY3k9IjQwIiByPSI0NSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iNTUiIHI9IjM2Ii8+PGNpcmNsZSBjeD0iMzQ1IiBjeT0iMzAiIHI9IjU1Ii8+PC9nPjxwYXRoIGZpbGw9IiNiZWE2ZTEiIGQ9Ik0wIDE0NXE5MC0yNSAxODAgMHQxODAgMHY3NUgwIi8+PHBhdGggZmlsbD0iI2I3OWFjYiIgZD0iTTM4IDEwM2gyODB2NzNIMzh6Ii8+PHBhdGggZmlsbD0iI2E3OGJjZSIgZD0iTTI1IDEwMiA5MCA4MmgxODBsNjAgMjB6Ii8+PHBhdGggZmlsbD0iI2Q3YzRlYyIgZD0iTTE0MCA2MWg3NXYxMTZoLTc1eiIvPjxwYXRoIGZpbGw9IiM4YzZhYmIiIGQ9Im0xMzAgNjIgNDgtMjkgNDkgMjl6Ii8+PHBhdGggZmlsbD0iI2YyZTlmYiIgZD0iTTE1MyA5MGg0OHY4N2gtNDh6Ii8+PHBhdGggZmlsbD0iI2FkOTBjZSIgZD0iTTE2OSAxNDJoMTd2MzVoLTE3eiIvPjxjaXJjbGUgY3g9IjE3OCIgY3k9Ijc3IiByPSIxMiIgZmlsbD0iI2ZhZjVmZiIvPjxwYXRoIHN0cm9rZT0iIzhmNmJjMiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBkPSJNMTc4IDY5djlsNiAzIi8+PHBhdGggc3Ryb2tlPSIjZThkYmY2IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIxMCA4IiBkPSJNNDUgMTIyaDg0bTk2IDBoODBNNDUgMTQ4aDg0bTk2IDBoODAiLz48cGF0aCBzdHJva2U9IiNhMDhhYWIiIHN0cm9rZS13aWR0aD0iMyIgZD0iTTI4MCA0NXYxMDUiLz48cGF0aCBmaWxsPSIjZjVlYmY2IiBkPSJNMjgyIDQ0cTIzIDE2IDQ2IDh2MzBxLTIzIDgtNDYtOCIvPjxwYXRoIHN0cm9rZT0iI2U2NWI2NyIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJtMjgzIDUwIDQ0IDEybS00NC00IDQ0IDEybS00NC00IDQ0IDEyIi8+PHBhdGggZmlsbD0iIzRkNDQ5NiIgZD0ibTI4MyA0NiAxNyA2djE2bC0xNy02eiIvPjxjaXJjbGUgZmlsbD0iI2ZmZDE3MiIgY3g9IjI5MCIgY3k9IjU3IiByPSI0Ii8+PGcgZmlsbD0iI2ZmYmM4NCI+PGNpcmNsZSBjeD0iMTMiIGN5PSIxMjciIHI9IjMzIi8+PGNpcmNsZSBjeD0iMzQ1IiBjeT0iMTM1IiByPSIzMCIvPjwvZz48ZyBmaWxsPSIjOWE3OWM2Ij48Y2lyY2xlIGN4PSIzMCIgY3k9IjE1NSIgcj0iMjQiLz48Y2lyY2xlIGN4PSIzMjciIGN5PSIxNjEiIHI9IjI2Ii8+PC9nPjxwYXRoIHN0cm9rZT0iIzgyNjQ5NSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTcgMTQwdjU4bTMyMi01MHY1MCIvPjxwYXRoIGZpbGw9IiNjNWQ1OWQiIGQ9Ik0wIDE4NHE4MC0zMCAxNTAgMHQyMTAgMHYzNkgwIi8+PHBhdGggZmlsbD0iI2U2ZGFlYyIgZD0ibTE3MyAxNzYgMTQgMCA0MiA0NGgtMTAxeiIvPjxnPjxwYXRoIGZpbGw9IiNhMTdjYzciIGQ9Ik0xMzAgMTgwcTAtMzUgMjYtMzV0MjcgMzV2NDBoLTUzeiIvPjxlbGxpcHNlIGZpbGw9IiNkOWM1ZWUiIGN4PSIxNTUiIGN5PSIxNDEiIHJ4PSIxNyIgcnk9IjIzIi8+PHBhdGggZmlsbD0iIzk4NzRiZSIgZD0iTTEzOCAxNDBxLTEtMzQgMjAtMjUgMjMgOSAxMiA0OGwtMTMtMTV6Ii8+PHBhdGggZmlsbD0iIzc0NjI4YyIgZD0ibTE0NCAxNzcgMjctMTEgMTYgNTRoLTUxeiIvPjwvZz48Zz48cGF0aCBmaWxsPSIjZjJlOWVmIiBkPSJNNTkgMTc1cTEwLTE2IDI5LTE1bDI0IDYwSDYweiIvPjxjaXJjbGUgZmlsbD0iI2Q3OWI3ZSIgY3g9IjgwIiBjeT0iMTQ4IiByPSIxNyIvPjxwYXRoIGZpbGw9IiMzOTMyNDciIGQ9Ik02MiAxNDdxLTktMzUgMjMtMjNsMTIgMTQtMTgtMi02IDE2eiIvPjxwYXRoIGZpbGw9IiM3MjYxOTQiIGQ9Im05MSAxNzEgMTkgNCAxMiA0NUg5MXoiLz48cGF0aCBmaWxsPSIjNWQ0ZTg0IiBkPSJNNzkgMTgxaDIwdjM5SDc5eiIvPjwvZz48Zz48cGF0aCBmaWxsPSIjZWVlNGVkIiBkPSJNMjQ2IDE3MHEyMi0xNCAzOSAybDIwIDQ4aC02M3oiLz48Y2lyY2xlIGZpbGw9IiNkNTlkN2QiIGN4PSIyNjQiIGN5PSIxNDgiIHI9IjE3Ii8+PHBhdGggZmlsbD0iIzQ0MzU0OCIgZD0iTTI0NiAxNDlxLTctMjcgMTUtMjYgMzEtMyAyMyAzMWwtMTAtMTctMjAgM3oiLz48cGF0aCBmaWxsPSIjNzA2MTgxIiBkPSJtMjUxIDE3MyAyNS00IDkgNTFoLTMxeiIvPjxwYXRoIGZpbGw9IiM5NjgzYWUiIGQ9Im0yNTkgMTgzIDIwLTMgNiA0MGgtMjh6Ii8+PC9nPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDIxM3E5MC0yNSAxODAtOHQxODAtNXYyMEgwIi8+PC9zdmc+" alt="Students arriving at a university campus"><h1 class="welcome">Welcome back</h1><p class="welcome-subtitle">Every campus event, in one place.</p>' + message + `<form data-form="login">${field('University email or matric number', 'identity', '', 'text', 'required autocomplete="username"')}${field('Password', 'password', '', 'password', 'required autocomplete="current-password"')}<div class="login-options"><label><input type="checkbox" name="remember">Remember me</label>${button('Forgot password?', 'auth-mode', 'forgot', 'text-button')}</div><button class="button primary">Sign in</button></form>${button('Continue with Google · Setup required', 'google-info', '', 'button secondary')}<p class="auth-footer">New here? ${button('Create account', 'auth-mode', 'signup', 'text-button')}</p><details class="demo-accounts"><summary>Demo accounts</summary><p>Student: alif@student.uitm.edu.my / password123<br>Organizer: cosmic@camprush.my / club1234<br>Admin: admin@camprush.my / Admin@123</p>${button('Fill student', 'fill-login', 'student', 'pill')}${button('Fill organizer', 'fill-login', 'organizer', 'pill')}${button('Fill admin', 'fill-login', 'admin', 'pill')}</details><p class="fine-print">Browser-local prototype · No real email is sent</p>`;
+  }
+  function explore(A) {
+    const f = A.state.filters;
+    return back('Home', 'home') + '<span class="eyebrow">YOUR CAMPUS, DISCOVERED</span><h1>Explore opportunities</h1><p class="muted">Find events that fit your interests and schedule.</p>' + `<form data-form="filters" class="panel"><label class="field">Search<input name="query" value="${esc(f.query)}" placeholder="Event, club or topic"></label><div class="form-grid">${select('Category', 'category', ['All', ...categories], f.category)}${select('Faculty', 'faculty', faculties, f.faculty)}${field('From date', 'from', f.from, 'date')}${field('Until date', 'until', f.until, 'date')}${select('Interest', 'interest', ['All', ...categories], f.interest)}${select('Format', 'format', ['Any', ...formats], f.format)}</div><div class="button-row"><button class="button primary compact">Apply filters</button>${button('Clear', 'clear-filters', '', 'button secondary compact')}</div></form>` + section('Clubs & organizers') + `<div class="club-list">${clubs.map(item => button(item.symbol + ' ' + esc(item.name) + (A.isFollowing(item.id) ? ' ✓' : ' +'), 'follow', item.id, 'pill ' + (A.isFollowing(item.id) ? 'active' : ''))).join('')}</div>` + section('Matching events') + (f.from && f.until && f.from > f.until ? '<div class="notice error">Until date must be on or after From date.</div>' : A.filteredEvents().map(item => fullCard(A, item)).join('') || empty('No events match these filters.'));
+  }
+  function recommendations(A) {
+    return back('Home', 'home') + '<span class="eyebrow">SMART PICKS</span><h1>Made for your interests</h1><p class="muted">Suggestions based on your interests, preferences and past interactions.</p><div class="category-pills wrap">' + A.user.interests.map(item => `<span class="pill active">${esc(item)}</span>`).join('') + '</div>' + button('Edit interests & preferences', 'edit-profile', '', 'button secondary') + (A.recommended().map(item => fullCard(A, item, A.recommendationReason(item))).join('') || empty('You have joined all upcoming events.'));
+  }
+  function details(A) {
+    const event = A.db.events.find(item => item.id === A.state.eventId);
+    if (!event) return back('Explore', 'explore') + empty('This event is no longer available.');
+    const owner = A.user.role === 'organizer' && event.clubId === A.user.clubId;
+    const admin = A.user.role === 'admin';
+    const joined = event.registrations.includes(A.user.id);
+    const conflicts = A.clashes(event);
+    const closed = !A.isUpcoming(event) || new Date(event.deadline).getTime() <= Date.now();
+    const seats = event.registrationMode === 'walkin' ? 'Walk-in · no registration' : event.registrations.length + (event.capacity ? ' / ' + event.capacity + ' seats filled' : ' registered');
+    let result = back('Back', A.state.returnPage || 'explore') + `<div class="detail-art ${event.banner ? 'has-banner' : ''}"><img src="${esc(programmeImage(event))}" alt="${esc(event.title)} programme banner"></div><div class="listing-top"><span class="eyebrow">${esc(event.category)} · ${esc(event.format)}</span>${button(icon('bookmark'), 'save-event', event.id, 'icon-button ' + (A.isSaved(event.id) ? 'is-saved' : ''), 'aria-label="Save event"')}</div><h1>${esc(event.title)}</h1><div class="detail-lines"><span>${icon('people')}${esc(club(event.clubId).name)}</span><span>${icon('calendar')}${date(event.date)} · ${time(event.startTime)}–${time(event.endTime)}</span><span>${icon('pin')}${esc(event.venue)}</span><span>${icon('ticket')}${esc(seats)}</span></div><p class="muted">${esc(event.description)}</p><div class="notice subtle"><b>${esc(event.faculty)}</b><br>Registration closes: ${esc(new Date(event.deadline).toLocaleString('en-GB'))}${event.contactName ? '<br>Contact: ' + esc(event.contactName) : ''}${event.contactPhone ? ' · ' + esc(event.contactPhone) : ''}</div>`;
+    if (A.user.role === 'student') {
+      result += button(A.isFollowing(event.clubId) ? '✓ Following ' + esc(club(event.clubId).name) : '+ Follow ' + esc(club(event.clubId).name), 'follow', event.clubId, 'button secondary');
+      if (event.registrationMode === 'walkin') result += button(event.reminderUsers.includes(A.user.id) ? '✓ Reminder on · Remove' : 'Remind me about this event', 'walkin-reminder', event.id, 'button primary');else result += button(joined ? '✓ Registered · Cancel registration' : closed ? 'Registration closed' : event.capacity && event.registrations.length >= event.capacity ? 'Event full' : 'Register for event', 'register', event.id, 'button primary', !joined && (closed || event.capacity && event.registrations.length >= event.capacity) ? 'disabled' : '');
+      result += button(A.isSaved(event.id) ? '♥ Saved · Remove' : '♡ Save event for later', 'save-event', event.id, 'button secondary');
+      if (conflicts.length) result += `<div class="notice error">Time overlap with ${conflicts.map(item => esc(item.title)).join(', ')}. Review your calendar before registering.</div>`;
+      if (joined && event.checkInOpen && !event.attended.includes(A.user.id)) result += `<form data-form="checkin" class="panel">${field('Venue check-in code', 'code', '', 'text', 'required inputmode="numeric"')}<button class="button primary">Check in</button></form>`;
+      if (event.attended.includes(A.user.id)) result += '<div class="notice success">✓ Your attendance is confirmed.</div>';
+      result += section('Ask the organizer privately') + '<p class="muted">Only you and this event’s organizer can see this conversation.</p>' + conversation(A, event, A.user.id);
+    }
+    if (owner || admin) {
+      result += section('Participants') + (event.registrationMode === 'walkin' ? '<p class="muted">Walk-in reminders: ' + event.reminderUsers.length + '. Attendance is not recorded for walk-in events.</p>' : `${owner ? `<div class="panel checkin-panel"><small>Venue check-in code</small><b>${event.checkInCode}</b>${button(event.checkInOpen ? 'Close check-in' : 'Open check-in', 'toggle-checkin', event.id, 'button secondary')}</div>` : ''}${event.registrations.map(id => `<div class="participant"><span>${esc(A.db.users.find(item => item.id === id)?.name || 'Student')}</span>${button(event.attended.includes(id) ? '✓ Attended' : 'Mark attended', 'attendance', event.id, 'pill ' + (event.attended.includes(id) ? 'active' : ''), 'data-user="' + esc(id) + '"')}</div>`).join('') || empty('No registrations yet.')}`);
+      if (owner) {
+        const students = [...new Set(A.db.messages.filter(item => item.eventId === event.id).map(item => item.studentId))];
+        result += section('Student questions') + (students.map(id => `<div class="panel"><b>${esc(A.db.users.find(item => item.id === id)?.name || 'Student')}</b>${conversation(A, event, id)}</div>`).join('') || '<p class="muted">No questions yet.</p>') + button('Edit event', 'edit-event', event.id, 'button secondary');
+      }
+      result += button('Delete event', 'delete-event', event.id, 'button danger');
+    }
+    return result + publicQA(A, event);
+  }
+  function conversation(A, event, studentId) {
+    const messages = A.db.messages.filter(item => item.eventId === event.id && item.studentId === studentId);
+    const student = A.user.role === 'student' && A.user.id === studentId;
+    const owner = A.user.role === 'organizer' && A.user.clubId === event.clubId;
+    if (!student && !owner) return '';
+    return `<div class="conversation">${messages.map(item => `<div class="chat-message ${item.senderId === A.user.id ? 'mine' : ''}">${esc(item.body)}</div>${owner && item.senderId === studentId ? `<div class="question-moderation">${item.allowPublic ? button('Use in public Q&A', 'prepare-qa', item.id, 'text-button') : '<small>Private question · not available for publication</small>'}</div>` : ''}`).join('')}<form data-form="message" data-student="${esc(studentId)}"><div class="chat-form"><input name="body" aria-label="Message" placeholder="Write a message…" required maxlength="1000"><button class="button primary compact">Send</button></div>${student ? '<label class="qa-consent"><input type="checkbox" name="allowPublic">Allow an anonymous version of this question in Public Q&A.</label>' : ''}</form></div>`;
+  }
+  function publicQA(A, event) {
+    const owner = A.user.role === 'organizer' && A.user.clubId === event.clubId;
+    const entries = (A.db.publicQA || []).filter(item => item.eventId === event.id && (owner || item.published));
+    const draft = A.state.qaDraft;
+    const editor = owner && draft?.eventId === event.id ? `<form data-form="public-qa" class="panel qa-editor"><span class="eyebrow">REVIEW BEFORE PUBLISHING</span><h3>${draft.id ? 'Edit public Q&A' : 'Prepare public Q&A'}</h3><p class="muted">Remove names, contact details and personal information. Only the question and answer below will be public.</p><label class="field">Public question<textarea name="question" required maxlength="500" rows="3">${esc(draft.question)}</textarea></label><label class="field">Organizer’s answer<textarea name="answer" required maxlength="1500" rows="4">${esc(draft.answer)}</textarea></label><label class="qa-consent"><input type="checkbox" name="reviewed" required>I have reviewed this Q&A and removed personal information.</label><div class="button-row"><button type="submit" class="button primary compact">${draft.id ? 'Save & publish' : 'Publish Q&A'}</button>${button('Cancel', 'cancel-qa', '', 'button secondary compact')}</div></form>` : '';
+    return `<section class="public-qa">${section('Public Q&A')}<p class="muted">Answers selected and reviewed by the event organizer. Student names and private conversations are not shown here.</p>${editor}${entries.map(item => `<article class="panel qa-card"><div class="qa-card-top"><span class="qa-badge">${icon('check')}Organizer answered</span>${owner && !item.published ? '<span class="qa-hidden">Hidden</span>' : ''}</div><h3>${esc(item.question)}</h3><p class="qa-answer">${esc(item.answer)}</p>${owner ? `<div class="qa-controls">${button('Edit', 'edit-qa', item.id, 'text-button')}${button(item.published ? 'Hide from students' : 'Republish', 'toggle-qa', item.id, 'text-button')}</div>` : ''}</article>`).join('') || '<div class="qa-empty">No public answers yet. You can still ask the organizer privately.</div>'}</section>`;
+  }
+  function myEvents(A) {
+    const selected = A.state.eventTab;
+    const all = A.db.events.filter(event => selected === 'Saved' ? A.isSaved(event.id) : event.registrations.includes(A.user.id) && (selected === 'Upcoming' ? A.isUpcoming(event) : !A.isUpcoming(event)));
+    return '<h1>My events</h1><p class="muted">Your registrations, saved opportunities and participation history.</p><div class="category-pills">' + ['Upcoming', 'Saved', 'Past'].map(item => button(item, 'event-tab', item, 'pill ' + (selected === item ? 'active' : ''))).join('') + '</div>' + (all.sort(A.byDate).map(item => fullCard(A, item)).join('') || empty('No ' + selected.toLowerCase() + ' events yet.'));
+  }
+  function calendar(A) {
+    const {
+      month,
+      year,
+      selectedDay
+    } = A.state.calendar;
+    const first = new Date(year, month, 1);
+    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const events = A.db.events.filter(item => item.registrations.includes(A.user.id) || item.reminderUsers.includes(A.user.id));
+    let cells = '<span></span>'.repeat(first.getDay());
+    for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+      const key = monthKey + '-' + String(day).padStart(2, '0');
+      const count = events.filter(item => item.date === key).length;
+      cells += button(day + (count ? '<i>' + count + '</i>' : ''), 'calendar-day', key, 'calendar-day ' + (key === selectedDay ? 'selected' : '') + (key === CampRushData.dateAfter(0) ? ' today' : ''));
+    }
+    const list = events.filter(item => selectedDay ? item.date === selectedDay : item.date.startsWith(monthKey)).sort(A.byDate);
+    const conflicts = events.filter(item => item.registrations.includes(A.user.id) && A.isUpcoming(item) && A.clashes(item).length);
+    return '<h1>Your calendar</h1><p class="muted">Keep your campus plans in one place.</p><div class="calendar-panel"><div class="calendar-heading">' + button('‹', 'calendar-month', '-1', 'icon-button', 'aria-label="Previous month"') + '<b>' + first.toLocaleDateString('en-GB', {
+      month: 'long',
+      year: 'numeric'
+    }) + '</b>' + button('›', 'calendar-month', '1', 'icon-button', 'aria-label="Next month"') + '</div><div class="calendar-grid">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(item => '<b>' + item + '</b>').join('') + cells + '</div></div><div class="button-row">' + button('Whole month', 'calendar-day', '', 'pill') + button('Today', 'calendar-today', '', 'pill') + '</div>' + (conflicts.length ? '<div class="notice error">' + conflicts.length + ' activities have scheduling overlaps. Review their times below.</div>' : '') + section(selectedDay ? date(selectedDay) : 'This month') + (list.map(item => '<div class="schedule-time">' + time(item.startTime) + '–' + time(item.endTime) + (A.clashes(item).length ? ' · ⚠ Time overlap' : '') + '</div>' + eventRow(A, item)).join('') || empty('No events scheduled for this selection.'));
+  }
+  function profile(A) {
+    const user = A.user;
+    if (A.state.editingProfile) return back('Back to profile', 'profile') + '<h1>Edit profile</h1><p class="muted">Keep your details and recommendations up to date.</p><form data-form="profile" class="panel">' + field('Full name', 'name', user.name, 'text', 'required') + field('Email', 'email', user.email, 'email', 'readonly') + select('Faculty', 'faculty', faculties.slice(1), user.faculty) + (user.role === 'student' ? field('Matric number', 'matric', user.matric, 'text', 'required pattern="[A-Za-z0-9-]{5,20}"') + '<h2>Your interests</h2>' + interestInputs(user.interests) + select('Preferred event format', 'preferredFormat', ['Any', ...formats], user.preferredFormat) : '') + '<button class="button primary">Save profile</button></form>';
+    const initials = user.name.split(' ').slice(0, 2).map(item => item[0]).join('');
+    const menu = (image, label, action, value = '') => button(`<span>${icon(image)}</span>${label}${icon('chevron')}`, action, value, 'profile-menu ' + (action === 'logout' ? 'logout' : ''));
+    return `<div class="profile-identity"><div class="initials-avatar">${esc(initials)}</div><div><h1>${esc(user.name)}</h1><span>@${esc(user.email.split('@')[0])}</span></div></div><div class="profile-fact">${icon('graduation')}<span>Faculty</span><b>${esc(user.faculty === faculties[1] ? 'FSKM' : user.faculty)}</b></div><div class="profile-fact">${icon('user')}<span>${user.role === 'student' ? 'Matric number' : 'Account type'}</span><b>${esc(user.role === 'student' ? user.matric : user.role === 'organizer' ? 'Club Organizer' : 'Administrator')}</b></div>${user.role === 'student' ? '<h2 class="profile-interests-label">Interests</h2><div class="category-pills wrap">' + (user.interests.map((item, index) => `<span class="pill ${index < 2 ? 'active' : ''}">${esc(item)}</span>`).join('') || '<p class="muted">Add your interests in Edit profile.</p>') + '</div>' : ''}<div class="profile-menu-list">${menu('edit', 'Edit profile', 'edit-profile')}${menu('settings', 'Settings', 'navigate', 'settings')}${menu('help', 'Help & support', 'navigate', 'help')}${menu('logout', 'Log out', 'logout')}</div>`;
+  }
+  function manage(A) {
+    const organizer = club(A.user.clubId);
+    const events = A.db.events.filter(item => item.clubId === A.user.clubId);
+    return `<div class="organizer-heading"><div>${organizer.symbol}</div><span><b>${esc(organizer.name)}</b><small>Club Organizer</small></span></div><h1>Organizer dashboard</h1><div class="stats">${[[icon('calendar'), events.length, 'Events'], [icon('people'), events.reduce((n, item) => n + item.registrations.length, 0), 'Registered'], [icon('check'), events.reduce((n, item) => n + item.attended.length, 0), 'Attended']].map(([image, count, label]) => `<div>${image}<b>${count}</b><small>${label}</small></div>`).join('')}</div>${button('＋ Create event', 'create-event', '', 'button primary')}` + section('Your events') + events.sort((a, b) => Number(A.isUpcoming(b)) - Number(A.isUpcoming(a)) || A.byDate(a, b)).map(item => `<article class="manage-card"><div class="manage-main"><img src="${esc(programmeImage(item))}" alt="${esc(item.title)} programme image"><div>${button(esc(item.title), 'details', item.id, 'event-title')}<p class="muted">${date(item.date)} · ${time(item.startTime)}<br>${item.registrations.length}${item.capacity ? ' / ' + item.capacity : ''} registered</p></div></div><div class="listing-footer"><span>${A.isUpcoming(item) ? 'Upcoming' : 'Past event'}</span>${button('Manage event', 'details', item.id, 'pill')}</div></article>`).join('');
+  }
+  function eventEditor(A) {
+    const event = A.db.events.find(item => item.id === A.state.editingEventId) || {
+      title: '',
+      category: 'Tech',
+      format: 'Workshop',
+      faculty: 'All faculties',
+      date: CampRushData.dateAfter(2),
+      startTime: '15:00',
+      endTime: '16:30',
+      deadline: CampRushData.dateAfter(2) + 'T14:00',
+      venue: '',
+      capacity: 30,
+      registrationMode: 'limited',
+      description: '',
+      contactName: '',
+      contactPhone: ''
+    };
+    return back('Organizer dashboard', 'manage') + '<h1>' + (event.id ? 'Edit event' : 'Create an opportunity') + '</h1><p class="muted">Share something worth showing up for.</p><form data-form="event" class="panel">' + `<div class="banner-upload"><label class="field">Programme photo or banner<input type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp" aria-describedby="banner-help"></label><p id="banner-help" class="muted">JPG, PNG or WebP · up to 8 MB. Images are resized for this demo.</p><img id="banner-preview" class="banner-preview" src="${event.banner ? esc(programmeImage(event)) : ''}" alt="Programme banner preview" ${event.banner ? '' : 'hidden'}><p id="banner-error" class="banner-error" role="alert" hidden></p>${event.banner ? '<label class="qa-consent"><input type="checkbox" name="removeBanner">Remove current image</label>' : ''}</div>` + field('Event title' , 'title', event.title, 'text', 'required') + '<div class="form-grid">' + select('Category', 'category', categories, event.category) + select('Format', 'format', formats, event.format) + '</div>' + select('Faculty', 'faculty', faculties, event.faculty) + field('Date', 'date', event.date, 'date', 'required') + '<div class="form-grid">' + field('Start time', 'startTime', event.startTime, 'time', 'required') + field('End time', 'endTime', event.endTime, 'time', 'required') + '</div>' + field('Venue', 'venue', event.venue, 'text', 'required') + `<label class="field">Registration type<select name="registrationMode"><option value="limited" ${event.registrationMode === 'limited' ? 'selected' : ''}>Registration · limited seats</option><option value="unlimited" ${event.registrationMode === 'unlimited' ? 'selected' : ''}>Registration · unlimited seats</option><option value="walkin" ${event.registrationMode === 'walkin' ? 'selected' : ''}>Walk-in · no registration</option></select></label>` + field('Capacity (used for limited seats)', 'capacity', event.capacity || 30, 'number', 'min="1" step="1"' + (event.registrationMode !== 'limited' ? ' disabled' : '')) + field('Registration deadline', 'deadline', event.deadline, 'datetime-local', 'required') + field('Contact name', 'contactName', event.contactName) + field('Contact phone (optional)', 'contactPhone', event.contactPhone, 'tel') + `<label class="field">Description<textarea name="description" rows="4" required>${esc(event.description)}</textarea></label><button class="button primary">${event.id ? 'Save & notify participants' : 'Publish & notify followers'}</button></form>`;
+  }
+  function alerts(A) {
+    const all = A.db.notifications.filter(item => item.recipients.includes(A.user.id)).sort((a, b) => b.createdAt - a.createdAt);
+    const unread = all.filter(item => !item.readBy.includes(A.user.id)).length;
+    const filter = A.state.notificationFilter || 'All';
+    const list = all.filter(item => filter === 'Unread' ? !item.readBy.includes(A.user.id) : filter === 'Events' ? !!item.eventId : true);
+    let lastGroup = '';
+    const cards = list.map(item => {
+      const meta = CampRushUI.notificationMeta(item.title);
+      const event = A.db.events.find(event => event.id === item.eventId);
+      const isUnread = !item.readBy.includes(A.user.id);
+      const group = new Date(item.createdAt).toDateString() === new Date().toDateString() ? 'Today' : new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+      const heading = group !== lastGroup ? `<h2 class="notification-group">${group}</h2>` : '';
+      lastGroup = group;
+      return heading + button(`
+        <span class="notification-type-icon">${icon(meta.icon)}</span>
+        <span class="notification-content">
+          <span class="notification-meta"><span>${meta.label}</span><time>${CampRushUI.relativeTime(item.createdAt)}</time></span>
+          <strong>${esc(item.title)}</strong>
+          <span class="notification-body">${esc(item.body)}</span>
+          ${event ? `<span class="notification-event"><span>${icon('calendar')}${date(event.date)} · ${time(event.startTime)}</span><span>${icon('pin')}${esc(event.venue)}</span></span>` : ''}
+          <span class="notification-action-label">${event ? 'View event details' : A.user.role === 'admin' && /club access/.test(item.title.toLowerCase()) ? 'Review in dashboard' : 'Read update'}</span>
+        </span>
+        ${isUnread ? '<span class="notification-unread" aria-label="Unread"></span>' : ''}
+      `, 'open-notification', item.id, 'notification-card rich-notification ' + (isUnread ? 'unread' : ''), `data-tone="${meta.tone}"`);
+    }).join('');
+    return `<header class="notification-header"><span class="eyebrow">STAY IN THE LOOP</span><div><h1>Notifications</h1><span class="notification-count">${unread} new</span></div><p>Good plans start with the right updates.</p></header>
+      <div class="notification-summary"><span class="summary-icon">${icon('bell')}</span><div><b>${unread ? 'You have ' + unread + ' unread update' + (unread === 1 ? '' : 's') : 'You’re all caught up'}</b><span>${all.length} update${all.length === 1 ? '' : 's'} in your inbox</span></div>${unread ? button('Mark all read', 'mark-all-read', '', 'text-button') : icon('check')}</div>
+      <div class="notification-filter-row">${['All', 'Unread', 'Events'].map(name => button(name, 'notification-filter', name, 'pill ' + (filter === name ? 'active' : ''))).join('')}</div>
+      ${cards || `<div class="notification-empty"><span>${icon('bell')}</span><h2>${filter === 'Unread' ? 'Nothing left unread' : 'Your campus updates live here'}</h2><p>${filter === 'Unread' ? 'You’re up to date. Switch to All to revisit your updates.' : 'New events, registrations and reminders will appear here as you use CampRush.'}</p>${button(A.user.role === 'admin' ? 'Open dashboard' : 'Discover events', 'navigate', A.user.role === 'admin' ? 'dashboard' : 'explore', 'button primary')}</div>`}
+      <div class="reminder-note">${icon('calendar')}<span>Reminders run while the demo is open. Check for upcoming events and saved-event deadlines within 24 hours.</span></div>${button('Check reminders now', 'check-reminders', '', 'button secondary')}`;
+  }
+  function settings(A) {
+    return back('Back to profile', 'profile') + '<h1>Settings</h1><p class="muted">Make your campus updates work for you.</p><form data-form="settings" class="panel"><label class="switch-row">Upcoming-event reminders<input type="checkbox" name="upcoming" ' + (A.user.reminders.upcoming ? 'checked' : '') + '></label><label class="switch-row">Saved-event deadline reminders<input type="checkbox" name="deadline" ' + (A.user.reminders.deadline ? 'checked' : '') + '></label><button class="button primary">Save settings</button></form><p class="fine-print">Registration confirmations and official announcements remain available in Alerts.</p>';
+  }
+  function help() {
+    return back('Back to profile', 'profile') + '<h1>Help & support</h1>' + [['Update your profile', 'Open Profile → Edit profile, make your changes and select Save profile.'], ['Discover events', 'Use Explore to filter events, or For you to see personalized suggestions.'], ['Register and check in', 'Open an event, register, then enter the organizer’s venue code when check-in is open.'], ['Save for later', 'Bookmark an event and find it under My Events → Saved.'], ['Calendar and conflicts', 'Registered activities appear in Calendar. Overlapping registrations display a warning.'], ['About this demo', 'This app stores demonstration data in your browser. Email verification and reset codes are simulated; Google authentication and background push are not connected.']].map(([title, text]) => `<details class="help-item"><summary>${title}</summary><p class="muted">${text}</p></details>`).join('');
+  }
+  function dashboard(A) {
+    const events = A.db.events;
+    const pending = A.db.users.filter(item => item.role === 'organizer' && item.approval === 'pending');
+    const registered = events.reduce((n, item) => n + item.registrations.length, 0);
+    const attended = events.reduce((n, item) => n + item.attended.length, 0);
+    const activeClubs = new Set(A.db.users.filter(item => item.role === 'organizer' && item.approval === 'approved').map(item => item.clubId)).size;
+    return `<div class="admin-heading"><span class="admin-avatar">${icon('graduation')}</span><div><span class="eyebrow">UNIVERSITY ADMIN</span><h1>Campus overview</h1></div>${button(icon('bell') + (A.unread ? '<i class="unread-dot"></i>' : ''), 'navigate', 'alerts', 'icon-button', 'aria-label="Admin notifications"')}</div>
+      <div class="admin-hero"><span>THE BIG PICTURE</span><h2>A more connected campus.</h2><p>Manage club access, share official notices and follow student participation.</p><div><b>${activeClubs}</b> approved club${activeClubs === 1 ? '' : 's'}<i></i><b>${A.db.users.filter(item => item.role === 'student').length}</b> students</div></div>
+      <div class="stats admin-stats">${[[icon('calendar'), events.length, 'Events'], [icon('people'), registered, 'Registered'], [icon('check'), attended, 'Attended']].map(([image, count, label]) => `<div>${image}<b>${count}</b><small>${label}</small></div>`).join('')}</div>
+      <div class="admin-shortcuts">${button(icon('bell') + '<span>Post announcement</span>', 'navigate', 'announcements', 'admin-shortcut')}${button(icon('calendar') + '<span>Manage campus events</span>', 'navigate', 'all-events', 'admin-shortcut')}</div>
+      ${section('Club access requests', `<span class="request-count">${pending.length} pending</span>`)}
+      ${pending.map(user => `<div class="club-request"><div class="request-header"><span>${icon('people')}</span><div><b>${esc(club(user.clubId)?.name || user.name)}</b><small>${esc(user.name)}</small></div><i>Pending</i></div><p>${esc(user.email)}</p><span class="request-verification">${icon(user.verified ? 'check' : 'help')}${user.verified ? 'Verified demo account' : 'Verification pending'}</span><div class="button-row">${button('Approve access', 'approve-club', user.id, 'button primary compact', !user.verified ? 'disabled' : '')}${button('Reject', 'reject-club', user.id, 'button secondary compact')}</div></div>`).join('') || `<div class="admin-clear"><span>${icon('check')}</span><b>No requests waiting</b><p>New verified club accounts will appear here for review.</p></div>`}
+      ${section('Participation by event')}${events.slice().sort(A.byDate).map(item => eventRow(A, item, item.registrations.length + ' registered · ' + item.attended.length + ' attended')).join('')}`;
+  }
+  function announcements(A) {
+    return '<h1>Official announcements</h1><p class="muted">Broadcast an update to approved student and club accounts.</p><form data-form="announcement" class="panel">' + field('Title', 'title', '', 'text', 'required') + '<label class="field">Message<textarea name="body" rows="4" required></textarea></label><button class="button primary">Publish announcement</button></form>' + section('Previous announcements') + A.db.announcements.map(item => `<article class="notice"><b>${esc(item.title)}</b><p>${esc(item.body)}</p></article>`).join('');
+  }
+  function render(A) {
+    if (!A.user) return auth(A);
+    const pages = {
+      home,
+      explore,
+      recommendations,
+      details,
+      events: myEvents,
+      calendar,
+      profile,
+      manage,
+      'event-editor': eventEditor,
+      alerts,
+      settings,
+      help,
+      dashboard,
+      announcements,
+      'all-events': ctx => '<h1>All campus events</h1>' + [...ctx.db.events].sort(ctx.byDate).map(item => eventRow(ctx, item)).join('')
+    };
+    return (A.state.message ? `<div class="notice ${A.state.messageType}" role="status">${esc(A.state.message)}</div>` : '') + (pages[A.state.page] || home)(A);
+  }
+  function navigation(A) {
+    if (!A.user) return '';
+    const pages = A.user.role === 'student' ? [['home', 'Home', 'home'], ['explore', 'Explore', 'search'], ['calendar', 'Calendar', 'calendar'], ['events', 'My Events', 'ticket'], ['profile', 'Profile', 'user']] : A.user.role === 'organizer' ? [['home', 'Home', 'home'], ['manage', 'Manage', 'calendar'], ['explore', 'Explore', 'search'], ['alerts', 'Alerts', 'bell'], ['profile', 'Profile', 'user']] : [['dashboard', 'Dashboard', 'chart'], ['announcements', 'Announce', 'bell'], ['all-events', 'Events', 'calendar'], ['alerts', 'Alerts', 'bell'], ['profile', 'Profile', 'user']];
+    const active = ['settings', 'help'].includes(A.state.page) ? 'profile' : A.state.page;
+    return pages.map(([page, label, image]) => button(icon(image) + '<small>' + label + '</small>', 'navigate', page, 'nav-item ' + (active === page ? 'active' : ''), 'aria-label="' + label + '"' + (active === page ? ' aria-current="page"' : ''))).join('');
+  }
+  return {
+    render,
+    publicQA,
+    navigation
+  };
+})();
+
+</script>
+<script>
+/* app.js — application state, user actions, validation and browser-local logic. */
+window.App = (() => {
+  const Data = CampRushData;
+  const UI = CampRushUI;
+  const mode = new URLSearchParams(location.search).get('mode') || 'standalone';
+  const SESSION_KEY = `camprush_v6_session_${mode}`;
+  const REMEMBER_KEY = `camprush_v6_remember_${mode}`;
+  const state = {
+    notificationFilter: 'All',
+    qaDraft: null,
+    page: 'home',
+    authMode: 'login',
+    signupRole: 'student',
+    userId: null,
+    eventId: null,
+    editingEventId: null,
+    editingProfile: false,
+    returnPage: 'home',
+    eventTab: 'Upcoming',
+    message: '',
+    messageType: 'success',
+    verifyUserId: null,
+    filters: {
+      query: '',
+      category: 'All',
+      faculty: 'All faculties',
+      from: '',
+      until: '',
+      interest: 'All',
+      format: 'Any'
+    },
+    calendar: {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth(),
+      selectedDay: ''
+    }
+  };
+  let database = null;
+  let seenNotifications = new Set();
+  let toastTimer;
+  let pendingReset = null;
+  let ready = false;
+  const screen = document.getElementById('screen');
+  const navigation = document.getElementById('navigation');
+  const toastElement = document.getElementById('toast');
+  const A = {
+    state,
+    get db() {
+      return database;
+    },
+    get user() {
+      return database?.users.find(item => item.id === state.userId);
+    }
+  };
+  const eventById = id => database.events.find(item => item.id === Number(id));
+  const minutes = value => value.split(':').reduce((hours, minute) => Number(hours) * 60 + Number(minute));
+  const numericId = () => Date.now() + Math.floor(Math.random() * 1000);
+  const requireRole = role => {
+    if (A.user?.role !== role) throw Error('This action is not available for your account.');
+  };
+  const adminOrOwner = event => A.user?.role === 'admin' || A.user?.role === 'organizer' && event.clubId === A.user.clubId;
+  A.byDate = (a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime);
+  A.isUpcoming = event => new Date(event.date + 'T' + event.endTime).getTime() > Date.now();
+  A.isSaved = id => (database.saved[state.userId] || []).includes(id);
+  A.isFollowing = id => (database.follows[state.userId] || []).includes(id);
+  Object.defineProperty(A, 'unread', {
+    get: () => database?.notifications.filter(item => item.recipients.includes(state.userId) && !item.readBy.includes(state.userId)).length || 0
+  });
+  A.clashes = event => database.events.filter(item => item.id !== event.id && item.date === event.date && item.registrations.includes(state.userId) && minutes(item.startTime) < minutes(event.endTime) && minutes(event.startTime) < minutes(item.endTime));
+  A.recommendationScore = event => {
+    const user = A.user;
+    const history = database.events.filter(item => item.registrations.includes(user.id) || A.isSaved(item.id));
+    return (user.interests.includes(event.category) ? 5 : 0) + (A.isFollowing(event.clubId) ? 3 : 0) + (user.preferredFormat === event.format ? 2 : 0) + (history.some(item => item.category === event.category) ? 2 : 0) + (user.faculty === event.faculty ? 1 : 0) + Math.min(1, event.registrations.length / 20);
+  };
+  A.recommendationReason = event => {
+    const reasons = [];
+    if (A.user.interests.includes(event.category)) reasons.push('Matches your ' + event.category + ' interest');
+    if (A.user.preferredFormat === event.format) reasons.push('Your preferred ' + event.format + ' format');
+    if (A.isFollowing(event.clubId)) reasons.push('A club you follow');
+    if (database.events.some(item => item.category === event.category && (item.registrations.includes(state.userId) || A.isSaved(item.id)))) reasons.push('Similar to joined or saved events');
+    return reasons.slice(0, 2).join(' · ') || 'Explore something new on campus';
+  };
+  A.recommended = () => database.events.filter(item => A.isUpcoming(item) && !item.registrations.includes(state.userId)).sort((a, b) => A.recommendationScore(b) - A.recommendationScore(a) || A.byDate(a, b));
+  A.filteredEvents = () => {
+    const f = state.filters;
+    const query = f.query.trim().toLowerCase();
+    return database.events.filter(item => A.isUpcoming(item) && (f.category === 'All' || item.category === f.category) && (f.interest === 'All' || item.category === f.interest) && (f.faculty === 'All faculties' || item.faculty === 'All faculties' || item.faculty === f.faculty) && (!f.from || item.date >= f.from) && (!f.until || item.date <= f.until) && (f.format === 'Any' || item.format === f.format) && (item.title + ' ' + item.description + ' ' + Data.clubs.find(club => club.id === item.clubId).name).toLowerCase().includes(query)).sort(A.byDate);
+  };
+  function render(keepScroll = false) {
+    if (!database) return;
+    const previousScroll = screen.scrollTop;
+    screen.innerHTML = CampRushViews.render(A);
+    navigation.innerHTML = CampRushViews.navigation(A);
+    navigation.hidden = !A.user;
+    screen.scrollTop = keepScroll ? previousScroll : 0;
+  }
+  function showToast(title, body, eventId = null) {
+    clearTimeout(toastTimer);
+    const meta = UI.notificationMeta(title);
+    toastElement.innerHTML = `<span class="toast-category">${UI.icon(meta.icon)}</span><div class="toast-content"><span class="toast-eyebrow">${meta.label} · Now</span><b>${UI.escape(title)}</b><small>${UI.escape(body)}</small><span class="toast-hint">${eventId ? 'Open event details' : 'View notifications'}</span></div><button class="toast-close" type="button" data-action="dismiss-toast" aria-label="Dismiss notification">×</button><i class="toast-timer"></i>`;
+    toastElement.dataset.tone = meta.tone;
+    toastElement.style.setProperty('--toast-duration', eventId ? '4.5s' : '9s');
+    toastElement.classList.remove('visible');
+    void toastElement.offsetWidth;
+    toastElement.classList.add('visible');
+    toastElement.onclick = event => {
+      if (event.target.closest('.toast-close')) return;
+      toastElement.classList.remove('visible');
+      if (eventId && eventById(eventId)) openDetails(eventId);
+      else if (A.user) navigate('alerts');
+    };
+    toastTimer = setTimeout(() => toastElement.classList.remove('visible'), eventId ? 4500 : 9000);
+  }
+  function checkNotificationPopups() {
+    database.notifications.forEach(item => {
+      if (!seenNotifications.has(item.id)) {
+        seenNotifications.add(item.id);
+        if (item.recipients.includes(state.userId) && !item.readBy.includes(state.userId)) showToast(item.title, item.body, item.eventId);
+      }
+    });
+  }
+  function commit({
+    redraw = true,
+    keepScroll = true
+  } = {}) {
+    const stored = Data.save(database);
+    if (window.parent !== window) window.parent.postMessage({
+      type: 'CAMPRUSH_SAVE',
+      database
+    }, '*');
+    checkNotificationPopups();
+    if (redraw) render(keepScroll);
+    if (!stored && window.parent === window) showToast('Storage unavailable', 'Changes will last only until this page is closed.');
+  }
+  function notify(recipients, title, body, eventId = null) {
+    if (!recipients.length) return;
+    database.notifications.push({
+      id: 'n-' + numericId(),
+      recipients: [...new Set(recipients)],
+      title,
+      body,
+      eventId,
+      readBy: [],
+      createdAt: Date.now()
+    });
+  }
+  function organizerRecipients(clubId) {
+    return database.users.filter(item => item.role === 'organizer' && item.clubId === clubId && item.approval === 'approved').map(item => item.id);
+  }
+  function followerRecipients(clubId) {
+    return database.users.filter(item => item.approval === 'approved' && item.verified && (database.follows[item.id] || []).includes(clubId)).map(item => item.id);
+  }
+  function navigate(page) {
+    state.message = '';
+    state.editingProfile = false;
+    if (page === 'login') {
+      state.authMode = 'login';
+      state.userId = null;
+    }
+    if (page === 'saved') {
+      state.eventTab = 'Saved';
+      page = 'events';
+    }
+    if (A.user && page === 'home' && A.user.role === 'admin') page = 'dashboard';
+    state.page = page;
+    render();
+  }
+  function openDetails(id) {
+    if (!eventById(id)) return;
+    if (state.page !== 'details') state.returnPage = state.page;
+    state.page = 'details';
+    state.eventId = Number(id);
+    state.qaDraft = null;
+    state.message = '';
+    render();
+  }
+  function signIn(user, remember = false) {
+    state.userId = user.id;
+    state.authMode = 'login';
+    state.message = '';
+    state.editingProfile = false;
+    try {
+      sessionStorage.setItem(SESSION_KEY, user.id);
+      if (remember) localStorage.setItem(REMEMBER_KEY, user.id);else localStorage.removeItem(REMEMBER_KEY);
+    } catch (_) {/* Session still works in memory. */}
+    state.page = user.role === 'admin' ? 'dashboard' : user.role === 'organizer' ? 'manage' : 'home';
+    render();
+    reminderCheck();
+  }
+  async function passwordHash(password, salt) {
+    if (!window.crypto?.subtle) throw Error('Secure password hashing is unavailable in this browser. Open the demo in Chrome or Edge.');
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + password));
+    return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  function validatePassword(form) {
+    const password = form.get('password');
+    if (password.length < 8 || password !== form.get('confirmPassword')) throw Error('Passwords must match and contain at least 8 characters.');
+    return password;
+  }
+  function makeVerification(user) {
+    user.verifyCode = String(Math.floor(100000 + Math.random() * 900000));
+    user.verifyExpires = Date.now() + 600000;
+    state.verifyUserId = user.id;
+    state.authMode = 'verify';
+  }
+  function reminderCheck() {
+    if (!ready || A.user?.role !== 'student') return;
+    let changed = false;
+    const now = Date.now();
+    const emitOnce = (event, kind, title, body) => {
+      const key = [state.userId, event.id, kind, event.date, event.startTime, event.deadline].join('|');
+      if (database.reminderLog.includes(key)) return;
+      database.reminderLog.push(key);
+      notify([state.userId], title, body, event.id);
+      changed = true;
+    };
+    database.events.forEach(event => {
+      const untilStart = new Date(event.date + 'T' + event.startTime).getTime() - now;
+      const untilDeadline = new Date(event.deadline).getTime() - now;
+      if (A.user.reminders.upcoming && (event.registrations.includes(state.userId) || event.reminderUsers.includes(state.userId)) && untilStart > 0 && untilStart <= 86400000) emitOnce(event, 'upcoming', 'Upcoming event', event.title + ' starts ' + UI.date(event.date) + ' at ' + UI.time(event.startTime) + '.');
+      if (A.user.reminders.deadline && A.isSaved(event.id) && !event.registrations.includes(state.userId) && event.registrationMode !== 'walkin' && untilDeadline > 0 && untilDeadline <= 86400000) emitOnce(event, 'deadline', 'Registration closing soon', event.title + ' closes ' + new Date(event.deadline).toLocaleString('en-GB') + '.');
+    });
+    if (changed) commit({
+      redraw: state.page === 'alerts'
+    });
+  }
+  const actions = {
+    'prepare-qa': d => {
+      requireRole('organizer');
+      const event = eventById(state.eventId);
+      const question = database.messages.find(item => String(item.id) === d.value && item.eventId === event?.id && item.senderId === item.studentId);
+      if (!event || event.clubId !== A.user.clubId || !question?.allowPublic) throw Error('Only questions shared with permission can be published by this event’s organizer.');
+      state.qaDraft = { eventId: event.id, sourceMessageId: question.id, question: question.body, answer: '' };
+      render(true); screen.querySelector('.qa-editor')?.scrollIntoView({ block: 'nearest' });
+    },
+    'cancel-qa': () => { state.qaDraft = null; render(true); },
+    'edit-qa': d => {
+      requireRole('organizer');
+      const item = database.publicQA.find(item => String(item.id) === d.value);
+      if (!item || item.eventId !== state.eventId || eventById(item.eventId)?.clubId !== A.user.clubId) throw Error('Only the owning organizer can edit this Q&A.');
+      state.qaDraft = { ...item }; render(true); screen.querySelector('.qa-editor')?.scrollIntoView({ block: 'nearest' });
+    },
+    'toggle-qa': d => {
+      requireRole('organizer');
+      const item = database.publicQA.find(item => String(item.id) === d.value);
+      if (!item || item.eventId !== state.eventId || eventById(item.eventId)?.clubId !== A.user.clubId) throw Error('Only the owning organizer can moderate this Q&A.');
+      const snapshot = JSON.stringify(database);
+      item.published = !item.published; item.updatedAt = Date.now();
+      if (!Data.save(database)) { database = JSON.parse(snapshot); throw Error('Could not save this moderation change.'); }
+      commit();
+    },
+    'dismiss-toast': () => { clearTimeout(toastTimer); toastElement.classList.remove('visible'); },
+    'notification-filter': d => { state.notificationFilter = d.value; render(); },
+    'mark-all-read': () => {
+      database.notifications.forEach(item => {
+        if (item.recipients.includes(state.userId) && !item.readBy.includes(state.userId)) item.readBy.push(state.userId);
+      });
+      commit();
+    },
+    navigate: d => navigate(d.value),
+    details: d => openDetails(d.value),
+    'auth-mode': d => {
+      state.authMode = d.value;
+      state.message = '';
+      render();
+    },
+    'signup-role': d => {
+      state.signupRole = d.value;
+      state.message = '';
+      render();
+    },
+    'fill-login': d => {
+      const accounts = {
+        student: ['alif@student.uitm.edu.my', 'password123'],
+        organizer: ['cosmic@camprush.my', 'club1234'],
+        admin: ['admin@camprush.my', 'Admin@123']
+      };
+      const form = screen.querySelector('form[data-form="login"]');
+      form.elements.identity.value = accounts[d.value][0];
+      form.elements.password.value = accounts[d.value][1];
+    },
+    'google-info': () => showToast('Google sign-in is not connected', 'This offline demo needs a configured OAuth provider and backend for real Google authentication.'),
+    logout: () => {
+      state.userId = null;
+      state.authMode = 'login';
+      state.message = '';
+      state.editingProfile = false;
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(REMEMBER_KEY);
+      } catch (_) {}
+      render();
+    },
+    'home-category': d => {
+      state.filters.category = d.value;
+      navigate('explore');
+    },
+    'clear-filters': () => {
+      state.filters = {
+        query: '',
+        category: 'All',
+        faculty: 'All faculties',
+        from: '',
+        until: '',
+        interest: 'All',
+        format: 'Any'
+      };
+      render();
+    },
+    follow: d => {
+      const ids = database.follows[state.userId] || (database.follows[state.userId] = []);
+      const index = ids.indexOf(d.value);
+      index < 0 ? ids.push(d.value) : ids.splice(index, 1);
+      commit();
+    },
+    'save-event': d => {
+      const id = Number(d.value);
+      const ids = database.saved[state.userId] || (database.saved[state.userId] = []);
+      const index = ids.indexOf(id);
+      index < 0 ? ids.push(id) : ids.splice(index, 1);
+      commit();
+      reminderCheck();
+    },
+    'walkin-reminder': d => {
+      requireRole('student');
+      const event = eventById(d.value);
+      const index = event.reminderUsers.indexOf(state.userId);
+      index < 0 ? event.reminderUsers.push(state.userId) : event.reminderUsers.splice(index, 1);
+      commit();
+      reminderCheck();
+    },
+    register: d => {
+      requireRole('student');
+      const event = eventById(d.value);
+      const index = event.registrations.indexOf(state.userId);
+      if (index >= 0) {
+        if (!confirm('Cancel your registration for ' + event.title + '?')) return;
+        event.registrations.splice(index, 1);
+        event.attended = event.attended.filter(id => id !== state.userId);
+        notify(organizerRecipients(event.clubId), 'Registration cancelled', A.user.name + ' cancelled ' + event.title + '.', event.id);
+        notify([state.userId], 'Registration cancelled', 'You cancelled your registration for ' + event.title + '.', event.id);
+      } else {
+        if (!A.isUpcoming(event) || new Date(event.deadline).getTime() <= Date.now()) throw Error('Registration has closed for this event.');
+        if (event.registrationMode === 'walkin') throw Error('This event does not require registration.');
+        if (event.capacity && event.registrations.length >= event.capacity) throw Error('This event is full.');
+        const overlap = A.clashes(event);
+        if (overlap.length && !confirm('Time overlap with ' + overlap.map(item => item.title).join(', ') + '. Register anyway?')) return;
+        event.registrations.push(state.userId);
+        notify([state.userId], 'RSVP confirmed', 'You are registered for ' + event.title + '.', event.id);
+        notify(organizerRecipients(event.clubId), 'New registration', A.user.name + ' joined ' + event.title + '.', event.id);
+      }
+      commit();
+      reminderCheck();
+    },
+    'event-tab': d => {
+      state.eventTab = d.value;
+      render();
+    },
+    'calendar-month': d => {
+      const value = new Date(state.calendar.year, state.calendar.month + Number(d.value), 1);
+      state.calendar = {
+        year: value.getFullYear(),
+        month: value.getMonth(),
+        selectedDay: ''
+      };
+      render();
+    },
+    'calendar-day': d => {
+      state.calendar.selectedDay = d.value;
+      render(true);
+    },
+    'calendar-today': () => {
+      state.calendar = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedDay: Data.dateAfter(0)
+      };
+      render();
+    },
+    'edit-profile': () => {
+      state.page = 'profile';
+      state.editingProfile = true;
+      state.message = '';
+      render();
+    },
+    'create-event': () => {
+      requireRole('organizer');
+      state.editingEventId = null;
+      navigate('event-editor');
+    },
+    'edit-event': d => {
+      requireRole('organizer');
+      const event = eventById(d.value);
+      if (event.clubId !== A.user.clubId) throw Error('Only your club can edit this event.');
+      state.editingEventId = event.id;
+      navigate('event-editor');
+    },
+    'delete-event': d => {
+      const event = eventById(d.value);
+      if (!adminOrOwner(event)) throw Error('Only the organizer or administrator can delete this event.');
+      if (!confirm('Delete ' + event.title + ' from this demo?')) return;
+      notify([...event.registrations, ...event.reminderUsers], 'Event removed', event.title + ' has been removed.');
+      database.events = database.events.filter(item => item.id !== event.id);
+      database.publicQA = database.publicQA.filter(item => item.eventId !== event.id);
+      database.messages = database.messages.filter(item => item.eventId !== event.id);
+      state.page = A.user.role === 'admin' ? 'all-events' : 'manage';
+      commit({
+        keepScroll: false
+      });
+    },
+    'toggle-checkin': d => {
+      requireRole('organizer');
+      const event = eventById(d.value);
+      if (event.clubId !== A.user.clubId) throw Error('This event belongs to another club.');
+      event.checkInOpen = !event.checkInOpen;
+      if (event.checkInOpen) notify(event.registrations, 'Check-in open', 'Enter the venue code for ' + event.title + '.', event.id);
+      commit();
+    },
+    attendance: d => {
+      const event = eventById(d.value);
+      if (!adminOrOwner(event) || !event.registrations.includes(d.user)) throw Error('This attendance record cannot be changed.');
+      const index = event.attended.indexOf(d.user);
+      index < 0 ? event.attended.push(d.user) : event.attended.splice(index, 1);
+      commit();
+    },
+    'open-notification': d => {
+      const item = database.notifications.find(item => item.id === d.value && item.recipients.includes(state.userId));
+      if (!item) return;
+      if (!item.readBy.includes(state.userId)) item.readBy.push(state.userId);
+      commit({
+        redraw: false
+      });
+      if (item.eventId && eventById(item.eventId)) openDetails(item.eventId);else if (A.user.role === 'admin' && /club access/i.test(item.title)) navigate('dashboard');else navigate('alerts');
+    },
+    'check-reminders': () => {
+      reminderCheck();
+      navigate('alerts');
+    },
+    'approve-club': d => {
+      requireRole('admin');
+      const user = database.users.find(item => item.id === d.value);
+      if (!user?.verified) throw Error('The club must complete demo verification first.');
+      user.approval = 'approved';
+      notify([user.id], 'Club account approved', 'Your club can now publish events.');
+      commit();
+    },
+    'reject-club': d => {
+      requireRole('admin');
+      const user = database.users.find(item => item.id === d.value);
+      if (user?.role === 'organizer') {
+        user.approval = 'rejected';
+        commit();
+      }
+    }
+  };
+  const forms = {
+    login: async form => {
+      const identity = form.get('identity').trim().toLowerCase();
+      const user = database.users.find(item => item.email.toLowerCase() === identity || item.matric?.toLowerCase() === identity);
+      if (!user || (await passwordHash(form.get('password'), user.salt)) !== user.passwordHash) throw Error('Incorrect account or password.');
+      if (!user.verified) {
+        if (Date.now() > user.verifyExpires) makeVerification(user);else {
+          state.verifyUserId = user.id;
+          state.authMode = 'verify';
+        }
+        commit({
+          keepScroll: false
+        });
+        return;
+      }
+      if (user.approval !== 'approved') throw Error(user.approval === 'rejected' ? 'This club access request was rejected.' : 'Your club account is waiting for administrator approval.');
+      signIn(user, form.has('remember'));
+    },
+    signup: async form => {
+      const email = form.get('email').trim().toLowerCase();
+      const matric = (form.get('matric') || '').trim();
+      if (state.signupRole === 'student' && !/^[^@]+@(?:[a-z0-9-]+\.)*edu\.my$/i.test(email)) throw Error('Use a Malaysian university email ending in .edu.my.');
+      if (database.users.some(item => item.email === email || matric && item.matric === matric)) throw Error('That email or matric number is already registered.');
+      const password = validatePassword(form);
+      const id = 'user-' + numericId();
+      const salt = id + '|' + Math.random();
+      const user = {
+        id,
+        name: form.get('name').trim(),
+        email,
+        matric,
+        role: state.signupRole,
+        faculty: form.get('faculty') || Data.faculties[1],
+        interests: form.getAll('interests'),
+        preferredFormat: form.get('preferredFormat') || 'Any',
+        clubId: form.get('clubId') || '',
+        salt,
+        passwordHash: await passwordHash(password, salt),
+        verified: false,
+        approval: state.signupRole === 'organizer' ? 'pending' : 'approved',
+        reminders: {
+          upcoming: true,
+          deadline: true
+        }
+      };
+      if (!user.name) throw Error('Enter your full name.');
+      database.users.push(user);
+      makeVerification(user);
+      state.message = '';
+      commit({
+        keepScroll: false
+      });
+    },
+    verify: form => {
+      const user = database.users.find(item => item.id === state.verifyUserId);
+      if (!user || user.verifyCode !== form.get('code').trim() || Date.now() > user.verifyExpires) throw Error('Code incorrect or expired. Return to sign-in to request a new code.');
+      user.verified = true;
+      if (user.role === 'organizer') notify(database.users.filter(item => item.role === 'admin').map(item => item.id), 'Club access request', user.name + ' requested organizer access.');
+      delete user.verifyCode;
+      delete user.verifyExpires;
+      commit({
+        redraw: false
+      });
+      if (user.role === 'organizer') {
+        state.authMode = 'login';
+        state.message = 'Verified. Your club account still needs administrator approval.';
+        render();
+      } else signIn(user);
+    },
+    forgot: form => {
+      const user = database.users.find(item => item.email === form.get('email').trim().toLowerCase());
+      pendingReset = user ? {
+        userId: user.id,
+        code: String(Math.floor(100000 + Math.random() * 900000)),
+        expires: Date.now() + 600000
+      } : null;
+      state.authMode = 'reset';
+      state.message = pendingReset ? 'Demo only — no email sent. Reset code: ' + pendingReset.code + ' (10 minutes).' : 'If that account exists, a reset code is available in this demo.';
+      state.messageType = 'info';
+      render();
+    },
+    reset: async form => {
+      if (!pendingReset || pendingReset.code !== form.get('code').trim() || Date.now() > pendingReset.expires) throw Error('Reset code is incorrect or expired.');
+      const user = database.users.find(item => item.id === pendingReset.userId);
+      const password = validatePassword(form);
+      user.salt = user.id + '|' + Math.random();
+      user.passwordHash = await passwordHash(password, user.salt);
+      pendingReset = null;
+      state.authMode = 'login';
+      state.message = 'Password updated. You can sign in now.';
+      state.messageType = 'success';
+      commit({
+        keepScroll: false
+      });
+    },
+    filters: form => {
+      state.filters = Object.fromEntries(form);
+      render();
+    },
+    profile: form => {
+      const user = A.user;
+      const name = form.get('name').trim();
+      const matric = form.get('matric')?.trim();
+      if (!name) throw Error('Enter your full name.');
+      if (user.role === 'student' && database.users.some(item => item.id !== user.id && item.matric === matric)) throw Error('That matric number is already registered.');
+      user.name = name;
+      user.faculty = form.get('faculty');
+      if (user.role === 'student') {
+        user.matric = matric;
+        user.interests = form.getAll('interests');
+        user.preferredFormat = form.get('preferredFormat');
+      }
+      state.editingProfile = false;
+      state.message = 'Profile updated successfully.';
+      state.messageType = 'success';
+      commit({
+        keepScroll: false
+      });
+    },
+    settings: form => {
+      A.user.reminders = {
+        upcoming: form.has('upcoming'),
+        deadline: form.has('deadline')
+      };
+      state.message = 'Settings saved.';
+      state.messageType = 'success';
+      commit();
+    },
+    event: async form => {
+      requireRole('organizer');
+      const fields = Object.fromEntries(form);
+      const file = form.get('bannerFile');
+      delete fields.bannerFile; delete fields.removeBanner;
+      const previous = eventById(state.editingEventId);
+      if (previous && previous.clubId !== A.user.clubId) throw Error('This event belongs to another club.');
+      if (!fields.title.trim() || !fields.description.trim() || !fields.venue.trim()) throw Error('Enter a title, description and venue.');
+      if (minutes(fields.endTime) <= minutes(fields.startTime)) throw Error('End time must be later than start time on the same day.');
+      const start = new Date(fields.date + 'T' + fields.startTime).getTime();
+      const deadline = new Date(fields.deadline).getTime();
+      if (!Number.isFinite(start) || start <= Date.now()) throw Error('Choose a future event start time.');
+      if (!Number.isFinite(deadline) || deadline > start || !previous && deadline <= Date.now()) throw Error('Use a future registration deadline on or before the event starts.');
+      const capacity = fields.registrationMode === 'limited' ? Number(fields.capacity) : 0;
+      if (fields.registrationMode === 'limited' && (!Number.isInteger(capacity) || capacity < 1)) throw Error('Capacity must be a positive whole number.');
+      if (previous && capacity && capacity < previous.registrations.length) throw Error('Capacity cannot be below existing registrations.');
+      if (previous && fields.registrationMode === 'walkin' && previous.registrations.length) throw Error('An event with registrations cannot be changed to walk-in.');
+      const banner = file?.size ? await readEventImage(file) : form.has('removeBanner') ? '' : previous?.banner || '';
+      const snapshot = JSON.stringify(database);
+      const event = {
+        ...(previous || {
+          id: numericId(),
+          clubId: A.user.clubId,
+          registrations: [],
+          attended: [],
+          reminderUsers: [],
+          checkInOpen: false,
+          checkInCode: String(Math.floor(1000 + Math.random() * 9000)),
+          createdAt: Date.now()
+        }),
+        ...fields,
+        title: fields.title.trim(),
+        description: fields.description.trim(),
+        venue: fields.venue.trim(),
+        banner,
+        capacity
+      };
+      if (previous) {
+        database.events[database.events.indexOf(previous)] = event;
+        notify([...event.registrations, ...event.reminderUsers], 'Event updated', 'Review the updated details for ' + event.title + '.', event.id);
+      } else {
+        database.events.push(event);
+        notify(database.users.filter(user => user.role === 'admin').map(user => user.id), 'New event published', event.title + ' has been published by ' + A.user.name + '.', event.id);
+        notify(followerRecipients(event.clubId), 'New event', event.title + ' · ' + UI.date(event.date), event.id);
+      }
+      if (!Data.save(database)) { database = JSON.parse(snapshot); throw Error('Browser storage is full or unavailable. Remove an image or use a smaller one, then try again. Your event has not been changed.'); }
+      state.page = 'manage';
+      state.message = previous ? 'Event updated.' : 'Event published. Your followers have been notified.';
+      state.messageType = 'success';
+      commit({
+        keepScroll: false
+      });
+    },
+    checkin: form => {
+      requireRole('student');
+      const event = eventById(state.eventId);
+      if (!event.checkInOpen || !event.registrations.includes(state.userId) || form.get('code').trim() !== event.checkInCode) throw Error('Check-in is closed, you are not registered, or the code is incorrect.');
+      if (!event.attended.includes(state.userId)) {
+        event.attended.push(state.userId);
+        notify(organizerRecipients(event.clubId), 'Attendance confirmed', A.user.name + ' checked in to ' + event.title + '.', event.id);
+      }
+      commit();
+    },
+    message: (form, element) => {
+      const event = eventById(state.eventId);
+      const body = form.get('body').trim();
+      const studentId = element.dataset.student;
+      if (!body) return;
+      if (body.length > 1000) throw Error('Keep your message within 1000 characters.');
+      if (!event) throw Error('This event no longer exists.');
+      if (A.user.role !== 'student' && !(A.user.role === 'organizer' && A.user.clubId === event.clubId)) throw Error('This conversation is not available for your account.');
+      if (A.user.role === 'student' && studentId !== state.userId) throw Error('You can only send your own questions.');
+      database.messages.push({
+        id: numericId(),
+        eventId: event.id,
+        studentId,
+        senderId: state.userId,
+        body,
+        allowPublic: A.user.role === 'student' && form.has('allowPublic'),
+        createdAt: Date.now()
+      });
+      notify(A.user.role === 'student' ? organizerRecipients(event.clubId) : [studentId], A.user.role === 'student' ? 'New student question' : 'Organizer replied', event.title + ': ' + body.slice(0, 100), event.id);
+      commit();
+    },
+    'public-qa': form => {
+      requireRole('organizer');
+      const draft = state.qaDraft, event = eventById(state.eventId);
+      if (!draft || !event || draft.eventId !== event.id || event.clubId !== A.user.clubId) throw Error('This Q&A is not available for your account.');
+      const source = database.messages.find(item => item.id === draft.sourceMessageId && item.eventId === event.id && item.senderId === item.studentId);
+      if (!source?.allowPublic) throw Error('This question has not been shared with permission for public Q&A.');
+      const question = form.get('question').trim(), answer = form.get('answer').trim();
+      if (!question || !answer || question.length > 500 || answer.length > 1500 || !form.has('reviewed')) throw Error('Enter a question and answer within the limits and confirm your review.');
+      const snapshot = JSON.stringify(database);
+      const previous = draft.id ? database.publicQA.find(item => item.id === draft.id && item.eventId === event.id) : null;
+      if (draft.id && !previous) throw Error('This Q&A no longer exists.');
+      const item = { id: previous?.id || numericId(), eventId: event.id, sourceMessageId: source.id, question, answer, published: true, updatedAt: Date.now() };
+      if (previous) database.publicQA[database.publicQA.indexOf(previous)] = item;
+      else database.publicQA.push(item);
+      if (!Data.save(database)) { database = JSON.parse(snapshot); throw Error('Could not save the Q&A. Browser storage is full or unavailable.'); }
+      state.qaDraft = null; commit();
+      showToast('Q&A published', 'Your reviewed question and answer are now visible on this event.');
+    },
+    announcement: form => {
+      requireRole('admin');
+      const title = form.get('title').trim(),
+        body = form.get('body').trim();
+      if (!title || !body) throw Error('Enter a title and message.');
+      database.announcements.unshift({
+        id: numericId(),
+        title,
+        body,
+        createdAt: Date.now()
+      });
+      notify(database.users.filter(item => item.role !== 'admin' && item.verified && item.approval === 'approved').map(item => item.id), title, body);
+      state.message = 'Announcement published.';
+      state.messageType = 'success';
+      commit({
+        keepScroll: false
+      });
+    }
+  };
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button || button.disabled) return;
+    try {
+      actions[button.dataset.action]?.(button.dataset);
+    } catch (error) {
+      showToast('Please check', error.message);
+    }
+  });
+  async function readEventImage(file) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw Error('Choose a JPG, PNG or WebP image.');
+    if (file.size > 8 * 1024 * 1024) throw Error('Choose an image smaller than 8 MB.');
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader(); reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(Error('Could not read this image. Please choose it again.')); reader.readAsDataURL(file);
+    });
+    const image = await new Promise((resolve, reject) => {
+      const image = new Image(); image.onload = () => resolve(image);
+      image.onerror = () => reject(Error('This file could not be opened as an image.')); image.src = data;
+    });
+    if (!image.naturalWidth || !image.naturalHeight) throw Error('This image has no valid dimensions.');
+    const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    let result = canvas.toDataURL('image/jpeg', .8);
+    if (result.length > 650000) result = canvas.toDataURL('image/jpeg', .55);
+    if (result.length > 650000) throw Error('This image is still too large after resizing. Choose a smaller image.');
+    return result;
+  }
+  document.addEventListener('change', async event => {
+    if (event.target.name !== 'bannerFile') return;
+    const input = event.target, preview = input.form?.querySelector('#banner-preview'), error = input.form?.querySelector('#banner-error');
+    if (!preview || !error) return;
+    const file = input.files?.[0]; input.setCustomValidity(''); error.hidden = true;
+    if (!file) { const previous = eventById(state.editingEventId); preview.hidden = !previous?.banner; preview.src = previous?.banner || ''; return; }
+    try {
+      const image = await readEventImage(file);
+      if (input.files?.[0] !== file || !input.isConnected) return;
+      preview.src = image; preview.hidden = false;
+      const remove = input.form.querySelector('[name="removeBanner"]'); if (remove) remove.checked = false;
+    } catch (problem) {
+      if (input.files?.[0] !== file) return;
+      preview.hidden = true; error.textContent = problem.message; error.hidden = false; input.setCustomValidity(problem.message);
+    }
+  });
+  document.addEventListener('change', event => {
+    if (event.target.name === 'registrationMode') {
+      const capacity = event.target.form?.elements.capacity;
+      if (capacity) capacity.disabled = event.target.value !== 'limited';
+    }
+  });
+  document.addEventListener('submit', async event => {
+    const form = event.target.closest('form[data-form]');
+    if (!form) return;
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const submit = form.querySelector('button[type="submit"], button:not([type])');
+    if (submit) submit.disabled = true;
+    try {
+      await forms[form.dataset.form](new FormData(form), form);
+    } catch (error) {
+      let feedback = form.querySelector('.form-error');
+      if (!feedback) {
+        feedback = document.createElement('div');
+        feedback.className = 'notice error form-error';
+        feedback.setAttribute('role', 'alert');
+        form.prepend(feedback);
+      }
+      feedback.textContent = error.message;
+      feedback.scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth'
+      });
+    } finally {
+      if (submit?.isConnected) submit.disabled = false;
+    }
+  });
+  function start(records) {
+    if (ready) return;
+    database = records;
+    database.publicQA ||= [];
+    ready = true;
+    seenNotifications = new Set(database.notifications.map(item => item.id));
+    const initial = {
+      student: 'student-alif',
+      organizer: 'club-cosmic',
+      admin: 'admin'
+    }[mode];
+    if (initial) state.userId = initial;else if (mode === 'standalone') {
+      try {
+        state.userId = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(REMEMBER_KEY);
+      } catch (_) {}
+    }
+    if (A.user?.approval !== 'approved' || !A.user?.verified) state.userId = null;
+    if (A.user) state.page = A.user.role === 'organizer' ? 'manage' : A.user.role === 'admin' ? 'dashboard' : 'home';
+    render();
+    reminderCheck();
+    setTimeout(() => document.getElementById('splash')?.remove(), 1000);
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || window.parent === window) return;
+    const payload = event.data;
+    if (payload?.type === 'CAMPRUSH_INIT') start(payload.database);
+    if (payload?.type === 'CAMPRUSH_SYNC' && ready) {
+      database = payload.database;
+      database.publicQA ||= [];
+      if (state.userId && !A.user) {
+        state.userId = null;
+        render();
+        return;
+      }
+      checkNotificationPopups();
+      const editing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) || screen.querySelector('form') && ['event-editor', 'profile'].includes(state.page);
+      if (!editing) render(true);
+      else if (state.page === 'details' && !state.qaDraft) {
+        const qa = screen.querySelector('.public-qa'), event = eventById(state.eventId);
+        if (qa && event) qa.outerHTML = CampRushViews.publicQA(A, event);
+      }
+    }
+    if (payload?.type === 'CAMPRUSH_SIGNOUT' && ready) actions.logout();
+  });
+  window.addEventListener('storage', event => {
+    if (window.parent !== window || event.key !== Data.STORAGE_KEY || !event.newValue || !ready) return;
+    database = JSON.parse(event.newValue);
+    database.publicQA ||= [];
+    checkNotificationPopups();
+    if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) render(true);
+  });
+  if (window.parent === window) start(Data.load());else window.parent.postMessage({
+    type: 'CAMPRUSH_REQUEST'
+  }, '*');
+  setInterval(reminderCheck, 30000);
+  return A;
+})();
+
+</script>
+</body>
+</html>

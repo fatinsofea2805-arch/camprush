@@ -1,0 +1,55 @@
+/* demo.css — presentation frame only; app styles are in styles.css. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #27183a; background: radial-gradient(ellipse at 50% 10%, #f9f1ff, #eadcf8); }
+.demo-header { text-align: center; padding: 22px 15px 12px; }
+.demo-header h1 { font-size: 52px; line-height: 1; letter-spacing: -2.5px; color: #6330d3; margin: 0; }
+.demo-header h1 span { color: #ff8415; }
+.demo-header p { font-size: 18px; color: #84609e; font-weight: 550; margin: 8px 0; }
+.demo-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0 15px 23px; }
+.demo-controls button { border: 1px solid #d8c2e9; background: #ffffffc0; border-radius: 24px; padding: 9px 13px; color: #7b539a; font: inherit; font-size: 11px; cursor: pointer; }
+.demo-controls button.selected { background: #986dd0; color: #fff; border-color: #986dd0; }
+.phone-stage { display: flex; justify-content: center; align-items: flex-start; gap: 27px; padding: 0 20px 25px; }
+.phone-panel { width: 390px; flex-shrink: 0; }
+.phone-panel h2 { display: table; margin: 0 auto 14px; background: #a57cd7; color: white; font-size: 15px; padding: 6px 22px; border-radius: 20px; }
+.phone-frame { background: linear-gradient(105deg, #544657, #121014 10%, #161117 93%, #74647a); border-radius: 49px; border: 2px solid #9a8a9f; padding: 8px; box-shadow: 0 15px 30px #5c357b26, inset 0 0 0 2px #111; }
+.phone-glass { background: #fcf9ff; border-radius: 38px; overflow: hidden; }
+.phone-status { height: 39px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: relative; font-size: 12px; font-weight: 650; }
+.phone-status i { position: absolute; left: 50%; transform: translateX(-50%); width: 102px; height: 24px; border-radius: 20px; background: #09060b; }
+iframe { width: 100%; height: 752px; display: block; border: 0; }
+.home-indicator { height: 18px; display: grid; place-items: center; }
+.home-indicator::after { content: ''; height: 4px; width: 108px; border-radius: 5px; background: #221a2c; }
+footer { font-size: 10px; color: #ab8dbc; text-align: center; padding: 0 15px 25px; line-height: 1.7; }
+body[data-view='pair'] .auth-panel { display: none; }
+body[data-view='student'] .auth-panel, body[data-view='student'] .organizer-panel { display: none; }
+button:focus-visible { outline: 3px solid #ffa753; outline-offset: 3px; }
+@media (max-width: 1250px) and (min-width: 951px) { .phone-stage { gap: 16px; padding: 0 12px 25px; } .phone-panel { width: 31vw; } }
+@media (max-width: 950px) { .phone-stage { flex-wrap: wrap; gap: 25px; } .phone-panel { width: 390px; max-width: 100%; } .demo-header h1 { font-size: 44px; } }
+
+/* V6.2 — a deeper showcase backdrop so the light phone screens stand out. */
+body { min-height: 100vh; background: radial-gradient(ellipse at 12% 12%, #7755c6 0%, transparent 43%), radial-gradient(ellipse at 92% 35%, #37529a 0%, transparent 42%), linear-gradient(150deg, #342459, #192442 70%, #243757); background-attachment: fixed; color: #fff; }
+.demo-header { padding: 28px 15px 16px; }
+.demo-header h1 { color: #fff; text-shadow: 0 3px 18px #120e3420; }
+.demo-header h1 span { color: #ffad55; }
+.demo-header p { color: #ded7f2; font-size: 17px; }
+.demo-kicker { font-size: 11px; color: #c1b4df; letter-spacing: 2px; text-transform: uppercase; }
+.demo-controls { padding-bottom: 30px; gap: 9px; }
+.demo-controls button { color: #f5efff; border-color: #b9a2e94a; background: #ffffff0d; font-size: 13px; padding: 10px 15px; backdrop-filter: blur(10px); }
+.demo-controls button.selected { background: #fff; color: #6339b5; border-color: #fff; box-shadow: 0 5px 18px #09082020; }
+.phone-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 410px)); gap: 34px 45px; justify-content: center; padding: 0 24px 38px; }
+.phone-panel { width: 100%; min-width: 0; }
+.phone-panel h2 { border: 1px solid #ffffff3d; background: #ffffff13; color: #fff; padding: 9px 20px; font-size: 14px; font-weight: 600; letter-spacing: .15px; margin-bottom: 15px; }
+.phone-frame { box-shadow: 0 26px 55px #080d294d, 0 0 0 1px #f3e7ff2b; border-color: #9e8ab4; }
+footer { color: #bcb5d1; font-size: 12px; }
+body[data-view='pair'] .admin-panel { display: none; }
+body[data-view='student'] .admin-panel { display: none; }
+body[data-view='student'] .phone-stage, body[data-view='admin'] .phone-stage { grid-template-columns: minmax(0, 410px); }
+body[data-view='admin'] .auth-panel, body[data-view='admin'] .student-panel, body[data-view='admin'] .organizer-panel { display: none; }
+@media (min-width: 1800px) { body[data-view='all'] .phone-stage { grid-template-columns: repeat(4, minmax(0, 390px)); gap: 26px; } }
+@media (max-width: 950px) { .phone-stage { grid-template-columns: repeat(2, minmax(0, 390px)); gap: 24px; padding: 0 15px 30px; } .phone-panel { width: 100%; } }
+@media (max-width: 700px) { .phone-stage { grid-template-columns: minmax(0, 390px); gap: 30px; } .demo-header h1 { font-size: 42px; } .demo-header p { font-size: 15px; } .demo-controls button { font-size: 12px; padding: 9px 12px; } }
+
+/* Additional view only: university administrator beside club organizer. */
+body[data-view='admin-organizer'] .auth-panel,
+body[data-view='admin-organizer'] .student-panel { display: none; }
+body[data-view='admin-organizer'] .admin-panel { order: 0; }
+body[data-view='admin-organizer'] .organizer-panel { order: 1; }

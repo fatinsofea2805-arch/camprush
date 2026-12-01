@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampRush — Interactive Demo</title>
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="data.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header class="demo-header"><h1>Camp<span>Rush</span></h1><p>Your campus. Your opportunities.</p><span class="demo-kicker">Discover · Organize · Oversee</span></header>
+  <div class="demo-controls" aria-label="Demo controls">
+    <button data-view="all" class="selected">All interfaces</button>
+    <button data-view="pair">Organizer + Student</button>
+    <button data-view="student">Student view</button>
+    <button data-view="admin">University Admin</button>
+    <button data-view="admin-organizer">University Admin + Organizer</button>
+    <button id="show-login">Start from sign-in</button>
+    <button id="load-demo">Load demo accounts</button>
+    <button id="reset-demo">Reset demo</button>
+  </div>
+  <main class="phone-stage">
+    <section class="phone-panel auth-panel"><h2>01 / Sign in</h2><div class="phone-frame"><div class="phone-glass"><div class="phone-status"><span>9:41</span><i></i><span>▥ ▰</span></div><iframe id="auth-frame" title="CampRush sign-in screen"></iframe><div class="home-indicator"></div></div></div></section>
+    <section class="phone-panel student-panel"><h2>02 / Student</h2><div class="phone-frame"><div class="phone-glass"><div class="phone-status"><span>9:41</span><i></i><span>▥ ▰</span></div><iframe id="student-frame" title="CampRush student screen"></iframe><div class="home-indicator"></div></div></div></section>
+    <section class="phone-panel organizer-panel"><h2>03 / Club Organizer</h2><div class="phone-frame"><div class="phone-glass"><div class="phone-status"><span>9:41</span><i></i><span>▥ ▰</span></div><iframe id="organizer-frame" title="CampRush club organizer screen"></iframe><div class="home-indicator"></div></div></div></section>
+    <section class="phone-panel admin-panel"><h2>04 / University Admin</h2><div class="phone-frame"><div class="phone-glass"><div class="phone-status"><span>9:41</span><i></i><span>▥ ▰</span></div><iframe id="admin-frame" title="CampRush university administrator screen"></iframe><div class="home-indicator"></div></div></div></section>
+  </main>
+  <footer>Interactive browser-local prototype · Demo verification · No real Google sign-in or background notification service</footer>
+</body>
+</html>
